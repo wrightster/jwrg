@@ -31,7 +31,7 @@ interface Props {
 
 const { lot, neighborhoodSlug, neighborhoodName, index = 0 } = Astro.props;
 
-const status = lotStatusMeta(lot.status);
+const status = lotStatusMeta(lot);
 const title = lotTitle(lot);
 const acres = lotAcresLabel(lot);
 const sqft = lotSqftLabel(lot);

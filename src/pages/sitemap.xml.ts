@@ -6,6 +6,8 @@ import {
   fetchParade,
   fetchTeam,
   lotHref,
+  publicStatus,
+  type ApiListing,
 } from '../lib/api';
 import { site as siteData } from '../data/site';
 import { PARADE_SLUG } from '../data/parade';
@@ -46,9 +48,11 @@ const STATIC_PATHS = [
   '/accessibility',
 ];
 
-// Listing statuses worth indexing — currently-marketed homes. Sold listings are
-// excluded from the sitemap (their pages still resolve directly).
-const INDEXABLE = new Set(['active', 'coming_soon', 'pending', 'under_contract']);
+// Listings worth indexing — currently-marketed homes: everything whose public
+// status isn't Sold (On Hold included; a custom status counts as its group).
+// Sold listings are excluded from the sitemap (their pages still resolve directly).
+const isIndexable = (l: ApiListing): boolean =>
+  publicStatus(l.status, l.custom_status_group) !== 'sold';
 
 const xmlEscape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -93,7 +97,7 @@ export const GET: APIRoute = async ({ site }) => {
   const urls: { loc: string; lastmod?: string }[] = [
     ...paths.map((p) => ({ loc: `${origin}${p}` })),
     ...listings
-      .filter((l) => INDEXABLE.has(l.status))
+      .filter(isIndexable)
       .map((l) => ({
         loc: `${origin}/listings/${l.slug}`,
         lastmod: l.list_date ?? undefined,

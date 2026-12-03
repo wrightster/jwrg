@@ -10,7 +10,7 @@ import VideoSection from '@jw/shared/components/VideoSection.astro';
 import ListingGallery from '@jw/shared/components/ListingGallery.astro';
 import MapsLink from '@jw/shared/components/MapsLink.astro';
 import { isStreetAddress, resolveMapTarget } from '@jw/shared/maps';
-import { fetchListing, fetchListings, fetchTeam, formatPrice, photoSrc, photoAlt, documentTypeLabel, paradeBadgeLabel, paradeBadges, paradeAwardClass, paradeAwardLabel } from '../../lib/api';
+import { fetchListing, fetchListings, fetchTeam, formatPrice, publicStatus, photoSrc, photoAlt, documentTypeLabel, paradeBadgeLabel, paradeBadges, paradeAwardClass, paradeAwardLabel } from '../../lib/api';
 import { listingJsonLd, breadcrumbJsonLd } from '@jw/shared/jsonLd';
 import { site } from '../../data/site';
 import { PARADE_SLUG } from '../../data/parade';
@@ -141,7 +141,7 @@ function expiryState(iso: string | null): { label: string; warn: boolean } | nul
           <!-- Header -->
           <div class="listing-detail-header">
             <div class="listing-badges">
-              <span class="listing-status-badge" data-status={listing.status}>{listing.status_label}</span>
+              <span class="listing-status-badge" data-status={publicStatus(listing.status, listing.custom_status_group)}>{listing.status_label}</span>
               <span class="listing-county-badge">{listing.county} County</span>
             </div>
             <h1 class="listing-title">{title}</h1>

@@ -22,6 +22,8 @@ import {
   type ListingsQuery,
   PUBLIC_STATUS_LABEL,
   publicLotStatus,
+  publicStatusLabel,
+  type CustomStatusGroup,
   type PublicStatus,
 } from '@jw/shared/api';
 
@@ -84,7 +86,9 @@ export const fetchNeighborhood = async (slug: string) =>
 //
 // `status` is the PUBLIC status: fetchNeighborhoodLots maps the office value
 // through `publicLotStatus` (builder-reserved → available, under_contract →
-// pending) and drops not_released / common_area parcels entirely.
+// pending, on_hold → on_hold, custom → its custom_status_group) and drops
+// not_released / common_area parcels entirely. `status_label` is the badge
+// text: the agent's wording for a custom status, else the public word.
 export type LotStatus = PublicStatus;
 
 export interface ApiLotBuilder {
@@ -113,6 +117,11 @@ export interface ApiLot {
   id: string;
   lot_number: string;
   status: LotStatus;
+  /** Badge text: the agent's wording for a custom status, else the public word. */
+  status_label: string;
+  /** Raw office fields for a `custom` status (null otherwise). */
+  custom_status?: string | null;
+  custom_status_group?: CustomStatusGroup | null;
   lot_type: string | null;
   address: string | null;
   /** The lot's own pin (office ≥ 14.1.5); null → directions use the neighborhood's. */
@@ -142,11 +151,12 @@ export interface ApiLot {
 // ---------- Lot presentation helpers (shared by LotCard + the detail page) ----------
 
 // The lot card colors reuse the listing status-pill palette (keyed by
-// `data-status` in @jw/shared components.css). `colorKey` is the key whose
-// color we borrow; `label` is the public word (Available / Pending / Sold).
-export const lotStatusMeta = (status: LotStatus): { label: string; colorKey: string } => ({
-  label: PUBLIC_STATUS_LABEL[status],
-  colorKey: status,
+// `data-status` in @jw/shared components.css). `colorKey` is the public status
+// whose color we borrow (a custom status colors as its group); `label` is the
+// badge text (Available / Pending / Sold / On Hold, or the agent's wording).
+export const lotStatusMeta = (lot: Pick<ApiLot, 'status' | 'status_label'>): { label: string; colorKey: string } => ({
+  label: lot.status_label || PUBLIC_STATUS_LABEL[lot.status],
+  colorKey: lot.status,
 });
 
 // Office LotType enum labels (mirror App\Enums\LotType::getLabel).
@@ -239,11 +249,11 @@ export async function fetchNeighborhoodLots(slug: string): Promise<ApiLot[]> {
     });
     if (!res.ok) return [];
     const json = await res.json();
-    const raw = (json?.data ?? []) as Array<Omit<ApiLot, 'status'> & { status: string }>;
+    const raw = (json?.data ?? []) as Array<Omit<ApiLot, 'status' | 'status_label'> & { status: string }>;
     const data: ApiLot[] = [];
     for (const lot of raw) {
-      const status = publicLotStatus(lot.status);
-      if (status) data.push({ ...lot, status });
+      const status = publicLotStatus(lot.status, lot.custom_status_group);
+      if (status) data.push({ ...lot, status, status_label: publicStatusLabel(lot, { lot: true }) });
     }
     _lotsMemo.set(slug, { at: Date.now(), data });
     return data;

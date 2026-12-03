@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { site } from '../data/site';
-import { fetchListings, fetchNeighborhoods } from '../lib/api';
+import { fetchListings, fetchNeighborhoods, publicStatus } from '../lib/api';
 
 // /llms.txt — markdown index for language models (llmstxt.org): the site's
 // structure plus the live listing and neighborhood inventory, so a model can
@@ -62,7 +62,7 @@ export const GET: APIRoute = async () => {
     for (const l of listings) {
       const bits: string[] = [];
       if (l.status_label) bits.push(l.status_label.toLowerCase());
-      const price = money(l.status === 'sold' ? (l.sold_price ?? l.list_price) : l.list_price);
+      const price = money(publicStatus(l.status, l.custom_status_group) === 'sold' ? (l.sold_price ?? l.list_price) : l.list_price);
       if (price) bits.push(price);
       if (l.bedrooms != null) bits.push(`${l.bedrooms} bd`);
       const baths = (l.bathrooms_full ?? 0) + (l.bathrooms_half ?? 0) * 0.5;

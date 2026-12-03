@@ -114,6 +114,7 @@ const neighborhoods = [...new Map(
               <li class="custom-select-option" data-value="available" role="option" aria-selected="false">Available</li>
               <li class="custom-select-option" data-value="pending" role="option" aria-selected="false">Pending</li>
               <li class="custom-select-option" data-value="sold" role="option" aria-selected="false">Sold</li>
+              <li class="custom-select-option" data-value="on_hold" role="option" aria-selected="false">On Hold</li>
             </ul>
           </div>
         </div>
@@ -206,7 +207,7 @@ const neighborhoods = [...new Map(
           data-county={listing.county}
           data-city={listing.city}
           data-neighborhood={listing.neighborhood?.slug ?? ''}
-          data-status={publicStatus(listing.status)}
+          data-status={publicStatus(listing.status, listing.custom_status_group)}
           data-price={Math.round(parseFloat(listing.list_price))}
           data-sqft={listing.sqft ?? 0}
           data-search={[

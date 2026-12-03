@@ -178,13 +178,13 @@ const fallbackListings = await fetchAllListings({ perPage: 50 }).catch(() => [])
     let keyword = '';
     const searchInput = document.getElementById('keyword-search') as HTMLInputElement | null;
 
-    // Public statuses only. Old links' c (coming soon) / u (under contract)
-    // land on their public bucket.
+    // Public statuses only (a custom status filters under its group). Old
+    // links' c (coming soon) / u (under contract) land on their public bucket.
     const statusToShort: Record<string, string> = {
-      available: 'a', pending: 'p', sold: 's'
+      available: 'a', pending: 'p', sold: 's', on_hold: 'h'
     };
     const shortToStatus: Record<string, string> = {
-      a: 'available', c: 'available', p: 'pending', u: 'pending', s: 'sold'
+      a: 'available', c: 'available', p: 'pending', u: 'pending', s: 'sold', h: 'on_hold'
     };
 
     function updateURL() {

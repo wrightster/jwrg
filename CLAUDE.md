@@ -128,25 +128,33 @@ Also present but unused by the current chrome: `JWRG_Icon.svg`, `JWRG_Icon_Red.s
 
 ### Listing status labels
 
-**Public sites show only three statuses: Available, Pending, Sold** (2026-11
-rule, all sites). The office's own labels ("Active", "Coming Soon", "Under
-Contract") never reach a page. Both JWRG and JWLC run every listing through
-`normalizeListingLabel()` (`@jw/shared/api` ≥ v0.12.0; pinned at v0.12.2 since 2026-11-18 — v0.12.1: the lightbox shows the whole photo, never crops wide/tall shots; v0.12.2: the inline 16:9 gallery hero letterboxes photos wider than 16:9 instead of cropping them) inside their
-`src/lib/api.ts` shim, which rewrites `status_label` to the public word
-(`publicStatus()`: active + coming_soon → Available, pending + under_contract →
-Pending) and nothing else. The listings filter offers the same three and
-filters on `publicStatus(listing.status)`; old `?status=c`/`u` links land on
-Available/Pending.
+**Public sites show four statuses: Available, Pending, Sold, On Hold** (2026-11
+rule, all sites; On Hold added 2026-12). The office's own labels ("Active",
+"Coming Soon", "Under Contract") never reach a page. An office **`custom`**
+status (listings and lots, 2026-12) carries the agent's own wording in
+`custom_status` and a `custom_status_group` (available/pending/sold): the badge
+shows the wording, while filters, pill colors, the sitemap and JSON-LD treat it
+as its group (Available when the group is missing). Both JWRG and JWLC run every listing through
+`normalizeListingLabel()` (`@jw/shared/api` ≥ v0.13.0; pinned at v0.13.0 since 2026-12-03 — v0.12.1: the lightbox shows the whole photo, never crops wide/tall shots; v0.12.2: the inline 16:9 gallery hero letterboxes photos wider than 16:9 instead of cropping them; v0.13.0: On Hold + custom statuses) inside their
+`src/lib/api.ts` shim, which rewrites `status_label` to the badge text
+(`publicStatusLabel()`: active + coming_soon → Available, pending + under_contract →
+Pending, on_hold → On Hold, custom → the agent's wording) and nothing else. The
+listings filter offers the four public statuses and filters on
+`publicStatus(listing.status, listing.custom_status_group)` (`?status=a|p|s|h`);
+old `?status=c`/`u` links land on Available/Pending.
 
 Apply it in **all three** listing-returning fetchers — `fetchListings`,
 `fetchAllListings`, and `fetchListing`. The last one is easy to miss: without a
 local override it falls through to `export * from '@jw/shared/api'` and the
 detail page silently reads "Active" while the cards read "Available."
 
-The raw `status` key stays `active`. Anything that keys off it — the
-`[data-status]` pill colors (coming_soon shares the available color), `publicStatus()`, the
-sitemap's `INDEXABLE` set, JSON-LD availability — is unaffected. Don't "fix"
-those to `available`.
+The raw `status` key stays `active` (or `custom`). Don't "fix" it to
+`available` — `publicStatus(status, custom_status_group)` needs the raw value.
+Pill colors key off **`data-status={publicStatus(listing.status,
+listing.custom_status_group)}`** (the detail-page badge, cards, rows and the
+filter items all do this), so a custom status colors as its group. The
+sitemap indexes every listing whose public status isn't Sold (`isIndexable`,
+On Hold included); JSON-LD availability comes from `@jw/shared/jsonLd`.
 
 `fetchListing` also enforces **site publication**: the office's by-slug
 endpoint isn't site-scoped (unlike the index's `?site=jwrg` filter), so a
@@ -220,9 +228,10 @@ buttons (`.btn-primary`/`.btn-secondary`/`.btn-inverted`/`.btn-nav`, plus the
 `.section-heading`, `.page-banner-title`), layout (`.content-wrap`, `.cta-wrap`),
 CTA blocks (`.cta-bold`/`.cta-feature`/`.cta-subtle`), listing card/row, the listings
 filter bar, the detail-page gallery/lightbox, and the `.topo-bg` overlay.
-Status pills color via `[data-status="active|coming_soon|pending|under_contract|sold"]`
-— the raw office `status`, not the label shown inside the pill (see
-"Listing status labels").
+Status pills color via `[data-status="available|pending|sold|on_hold"]` — the
+public status (`publicStatus(status, custom_status_group)`), not the label shown
+inside the pill (see "Listing status labels"). The raw `active|coming_soon|
+under_contract` keys still color too, for older markup.
 
 **Section-label eyebrows are hidden site-wide on JWRG.** The small uppercase
 kicker above section headings and page-banner titles (`.section-label`, still
@@ -325,7 +334,7 @@ Neighborhoods are managed in the office (Filament admin, or the `create-neighbor
 
 **Detail sidebar (lots):** `[slug].astro` also fetches the neighborhood's subdivision lots (`fetchNeighborhoodLots(slug)` / `ApiLot` in `src/lib/api.ts` → office `GET /neighborhoods/{slug}/lots`) to show two quick-facts rows: the count of **available** lots and a **"From the $X00s"** starting price bucketed off the cheapest available lot's `base_price`. Both rows self-hide when there's no data — the price needs the office public API to expose `base_price` (marketing-safe asking price; the office `LotResource` was extended for this) *and* a value actually set on a lot. This lots fetcher is JWRG-local for now; promote to `@jw/shared` if JWLC wants the same.
 
-**Lot cards + lot detail pages (homesites):** for neighborhoods that have lots, `[slug].astro` renders a **"Homesites in {name}"** grid (every public lot, in the office's lot-number order) using **`src/components/LotCard.astro`** — a JWRG-local card that reuses the shared `.listing-card*` classes so homesites read like listings. Lots carry no photos, so the card's image area is a branded placeholder (land/plat motif over an earth→gold gradient) with a status pill and the acreage as the headline. The sidebar's "Available Lots" count links to `#homesites`. Each lot has its own SSR page at **`src/pages/neighborhoods/[slug]/lots/[lot].astro`** (`/neighborhoods/{slug}/lots/{lot_number}`) — there's no single-lot API endpoint, so it finds the lot in the same memoized `fetchNeighborhoodLots` list by `lot_number` (redirects to the neighborhood if not found). It shows a stat grid (price/size/type), builder block, floor-plan documents, and a lead form bound to the neighborhood. The presentation helpers (`lotStatusMeta`, `lotTitle`, `lotAcresLabel`, `lotSqftLabel`, `lotPriceLabel`, `lotTypeLabel`, `lotHref`) live in `src/lib/api.ts` alongside the expanded `ApiLot` type (now includes `builder`/`agent`/`documents`, which `LotResource` already returns). `fetchNeighborhoodLots` maps each lot to its **public** status via `publicLotStatus()` — a builder-`reserved` lot is **Available**, `under_contract` is **Pending** — and drops `not_released` and `common_area` parcels, so pages never see them. `lotStatusMeta` labels Available / Pending / Sold and borrows the listing pill colors. JWRG-local; promote with the fetcher if JWLC wants it.
+**Lot cards + lot detail pages (homesites):** for neighborhoods that have lots, `[slug].astro` renders a **"Homesites in {name}"** grid (every public lot, in the office's lot-number order) using **`src/components/LotCard.astro`** — a JWRG-local card that reuses the shared `.listing-card*` classes so homesites read like listings. Lots carry no photos, so the card's image area is a branded placeholder (land/plat motif over an earth→gold gradient) with a status pill and the acreage as the headline. The sidebar's "Available Lots" count links to `#homesites`. Each lot has its own SSR page at **`src/pages/neighborhoods/[slug]/lots/[lot].astro`** (`/neighborhoods/{slug}/lots/{lot_number}`) — there's no single-lot API endpoint, so it finds the lot in the same memoized `fetchNeighborhoodLots` list by `lot_number` (redirects to the neighborhood if not found). It shows a stat grid (price/size/type), builder block, floor-plan documents, and a lead form bound to the neighborhood. The presentation helpers (`lotStatusMeta`, `lotTitle`, `lotAcresLabel`, `lotSqftLabel`, `lotPriceLabel`, `lotTypeLabel`, `lotHref`) live in `src/lib/api.ts` alongside the expanded `ApiLot` type (now includes `builder`/`agent`/`documents`, which `LotResource` already returns). `fetchNeighborhoodLots` maps each lot to its **public** status via `publicLotStatus(status, custom_status_group)` — a builder-`reserved` lot is **Available**, `under_contract` is **Pending**, `on_hold` is **On Hold**, `custom` counts as its group — and drops `not_released` and `common_area` parcels, so pages never see them. It also sets `status_label` (`publicStatusLabel(lot, { lot: true })`: the agent's wording for a custom status, else the public word). `lotStatusMeta(lot)` returns that label plus the public status as the pill color key. JWRG-local; promote with the fetcher if JWLC wants it.
 
 **Index ordering:** the office `/neighborhoods` endpoint returns neighborhoods in their manual **`sort`** order (ascending; ties by name), so `index.astro` just renders in API order. `sort` is a real column editable in the back office — drag rows on the Neighborhoods list or type a number on the edit screen, and the others auto-shift (`Neighborhood::resequenceWith`). The resource also still exposes `latest_inventory_at` (newest created listing/lot `created_at`) as informational metadata.
 

@@ -81,4 +81,4 @@ Runs on **Coolify** on the wrightster Coolify droplet. A push to `main` auto-dep
 
 ## Public statuses
 
-Listings and neighborhood lots show only **Available**, **Pending** or **Sold**. A lot reserved for a builder shows as Available; unreleased and common-area parcels aren't shown. The mapping lives in `@jw/shared` (`publicStatus`, `publicLotStatus`, `normalizeListingLabel`); see `../SHARED_FRONTEND_GUIDE.md` § Status / labeling.
+Listings and neighborhood lots show **Available**, **Pending**, **Sold** or **On Hold**. An office **custom** status shows the agent's own wording on the badge ("Model Home") but filters, colors and indexes as its `custom_status_group` (Available when unset). A lot reserved for a builder shows as Available; unreleased and common-area parcels aren't shown. The mapping lives in `@jw/shared` ≥ v0.13.0 (`publicStatus`, `publicLotStatus`, `publicStatusLabel`, `normalizeListingLabel`); see `../SHARED_FRONTEND_GUIDE.md` § Status / labeling.

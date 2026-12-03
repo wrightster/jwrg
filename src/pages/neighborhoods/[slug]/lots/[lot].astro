@@ -44,7 +44,7 @@ if (!lot) {
   return Astro.redirect(`/neighborhoods/${n.slug}`);
 }
 
-const status = lotStatusMeta(lot.status);
+const status = lotStatusMeta(lot);
 const title = lotTitle(lot);
 const acres = lotAcresLabel(lot);
 const sqft = lotSqftLabel(lot);
