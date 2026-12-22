@@ -433,6 +433,9 @@ array in the script; a side missing from its last field is cropped in the photo
 and must stay hidden behind the box wall. Desktop fits all thirteen presents
 without scrolling (7 + 6); phones (≤640px) go two across and scroll, with the
 pair (Rascal & Piper) alone on the first row.
+`jwrg-holiday-card-2026.jpg` is a static 1200×1560 picture of the card for pasting
+into email (shows at 600 px wide), offered as a download at the bottom of the page;
+it's a rendered file, so re-render it if the pets or greeting change.
 
 ### Parade of Homes (`/parade` — launched 2026-10)
 
