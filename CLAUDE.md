@@ -434,7 +434,9 @@ and must stay hidden behind the box wall. Desktop fits all thirteen presents
 without scrolling (7 + 6); phones (≤640px) go two across and scroll, with the
 pair (Rascal & Piper) alone on the first row.
 `jwrg-holiday-card-2026.jpg` is a static 1200×1560 picture of the card for pasting
-into email (shows at 600 px wide), offered as a download at the bottom of the page.
+into email (shows at 600 px wide). The page doesn't link it: agents get it from the
+office's Holiday card page, which has its own copy (`public/images/holiday-card/2026.jpg`),
+so update both. The file stays here because earlier copies may point at it.
 It prints the short address `jwrgnc.com/holiday2026`, which the office redirects here;
 it and `share.jpg` (the link preview) are rendered files, so re-render both if the
 pets or greeting change. Greeting capitals: Happy Holidays, JWRG Pack, Merry Christmas,
