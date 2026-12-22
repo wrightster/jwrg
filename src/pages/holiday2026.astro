@@ -1,0 +1,671 @@
+---
+// The JWRG pack holiday card, Christmas 2026: a wrapped cover, thirteen presents with the
+// team's pets inside, and a group photo once they're all open. A standalone page on purpose —
+// no BaseLayout, nav or footer, so nothing sits around the card. Everything it needs is inline
+// here plus the cutouts in public/images/holiday2026/. Shared by link: noindex, not in the
+// sitemap or nav. Pet owners' names stay off the page and out of the file names.
+import Seo from '@jw/shared/components/Seo.astro';
+import { site } from '../data/site';
+
+export const prerender = true;
+
+const canonicalUrl = new URL('/holiday2026', Astro.site ?? Astro.url).href;
+const image = new URL('/images/holiday2026/share.jpg', Astro.site ?? Astro.url).href;
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#b52126" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<Seo
+  title="Happy holidays from the JWRG pack"
+  description="You've got a card! Open the presents to meet the pets of Julie Wright Realty Group."
+  canonicalUrl={canonicalUrl}
+  siteName={site.name}
+  image={image}
+  imageAlt="The pets of Julie Wright Realty Group together on a snowy street"
+/>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/gabarito-latin.woff2" crossorigin />
+<link rel="preload" as="font" type="font/woff2" href="/fonts/anek-latin-latin.woff2" crossorigin />
+<script is:inline defer src="https://analytics.jwrgnc.com/script.js" data-website-id="abf106f7-064f-496a-98ee-5e4c5726ba4b"></script>
+<style is:inline>
+@font-face{font-family:'Anek Latin';font-weight:100 800;font-stretch:100%;font-display:swap;src:url('/fonts/anek-latin-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212}
+@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url('/fonts/gabarito-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212}
+:root{
+  color-scheme:light;
+  --red:#b52126;--red-d:#8f1a1e;--gold:#ffcf7d;--gold-d:#a5641b;
+  --sand:#edeae6;--ink:#3a3023;--body:#5e4c38;
+  --pine:#1f4d36;--pine-l:#2f6b4a;--pine-d:#14361f;
+  --cream:#fff8ec;--night:#561419;--night-l:#6d1b20;--snow:#f1eeea;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pine);color:var(--cream);font:17px/1.55 'Anek Latin',Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,.tag b{font-family:Gabarito,Helvetica,Arial,sans-serif}
+button{font:inherit}
+
+/* ---------- Cover ---------- */
+#cover{--cross:34%;position:fixed;inset:0;z-index:20;background:var(--red);overflow:hidden;cursor:pointer;transition:transform 1s cubic-bezier(.7,0,.3,1) .55s}
+#cover .paper{position:absolute;inset:0;width:100%;height:100%}
+#coverSnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#cover .rib-v,#cover .rib-h{position:absolute;background:var(--gold);transition:transform .6s ease-in}
+#cover .rib-v{left:calc(50% - 30px);top:0;bottom:0;width:60px}
+#cover .rib-h{top:calc(var(--cross) - 30px);left:0;right:0;height:60px}
+#cover .rib-v::before,#cover .rib-h::before{content:"";position:absolute;border:solid #d9a653;box-sizing:border-box}
+#cover .rib-v::before{inset:0 9px;border-width:0 5px}
+#cover .rib-h::before{inset:9px 0;border-width:5px 0}
+#cover .bow{position:absolute;z-index:1;left:50%;top:var(--cross);width:clamp(270px,30vw,400px);height:auto;transform:translate(-50%,-50%);transition:transform .5s ease-in,opacity .4s}
+#cover .label{position:absolute;z-index:2;left:0;right:0;top:calc(var(--cross) + clamp(150px,16vw,205px));text-align:center;padding:0 20px;transition:opacity .3s}
+#cover .card{position:relative;display:inline-block;transform:rotate(-3deg)}
+#cover .tagcard{position:relative;display:block;min-width:min(340px,84vw);background:var(--cream);color:var(--ink);padding:20px 30px 18px;border-radius:4px;box-shadow:0 10px 0 var(--red-d)}
+#cover .tagcard small{display:block;color:var(--gold-d);font:700 14px/1.4 Gabarito,sans-serif}
+#cover .tagcard strong{display:block;font:800 clamp(28px,5vw,38px)/1.1 Gabarito,sans-serif;color:var(--red);margin:4px 0}
+#cover .peek{position:absolute;right:14px;bottom:calc(100% - 4px);width:124px;height:94px;overflow:hidden}
+#cover .peek img{display:block;width:100%;animation:peek 6s cubic-bezier(.4,0,.3,1) infinite}
+@keyframes peek{0%,8%{transform:translateY(72%)}18%,30%{transform:translateY(34%)}38%,70%{transform:none}78%,100%{transform:translateY(72%)}}
+#open{margin-top:30px;min-height:50px;padding:12px 32px;border:0;border-radius:2px;background:var(--cream);color:var(--red);font:800 18px/1 Gabarito,sans-serif;cursor:pointer;box-shadow:0 6px 0 var(--red-d)}
+#open:hover{background:#fff}
+#open:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@media (max-height:640px){#cover{--cross:22%}}
+body.opened #cover .rib-v{transform:translateY(-102%)}
+body.opened #cover .rib-h{transform:translateX(102%)}
+body.opened #cover .bow{transform:translate(-50%,-50%) scale(.2) rotate(40deg);opacity:0}
+body.opened #cover{transform:translateY(-105%)}
+body.gone #cover{display:none}
+
+/* ---------- Sky + garland ---------- */
+.sky{position:relative;background:var(--night);padding:0 max(5vw,16px);text-align:center;overflow-x:clip}
+#snow{position:absolute;left:0;top:0;width:100%;height:calc(100% + 30px);pointer-events:none;z-index:3}
+.street{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(84px,11vw,158px);z-index:1;overflow:hidden}
+.street .win{fill:#3c1a14;transition:fill .5s}
+.street .lit .win{fill:var(--gold)}
+.star{position:absolute;z-index:0;border-radius:50%;background:var(--gold);animation:glow 4s ease-in-out infinite}
+.moon{position:absolute;z-index:0;right:11%;top:clamp(74px,8vw,104px);width:clamp(30px,4.4vw,60px);aspect-ratio:1;border-radius:50%;background:var(--cream)}
+.moon::before,.moon::after{content:"";position:absolute;border-radius:50%;background:#ecdcc0}
+.moon::before{width:24%;height:24%;left:22%;top:26%}.moon::after{width:15%;height:15%;right:24%;bottom:24%}
+.garland{position:relative;display:block;width:calc(100% + 10vw + 32px);margin:0 calc(-5vw - 16px);height:clamp(54px,7vw,84px);z-index:5;pointer-events:none}
+.garland .bulb{transform-box:fill-box;transform-origin:center;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+.hang{position:absolute;z-index:4;top:clamp(10px,1.9vw,28px);left:clamp(10px,5.5vw,96px);width:clamp(52px,6.8vw,100px);transform-origin:36% 6%;animation:swing 3.8s ease-in-out infinite;cursor:pointer;background:none;border:0;padding:0}
+.hang img{display:block;width:100%;height:auto}
+.hang .tag{position:absolute;left:96%;top:34%;font-size:11px}
+.hang .tag b{font-size:14px}.hang .tag span{font-size:11px}
+@keyframes swing{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}
+.hello{position:relative;z-index:4;max-width:1180px;margin:calc(clamp(54px,7vw,84px) * -.35) auto 0;padding:0 clamp(64px,19vw,230px) clamp(46px,4.6vw,68px)}
+.hello p.eyebrow{margin:0 0 4px;color:var(--gold);font:700 14px/1.3 Gabarito,sans-serif}
+.hello h1{margin:0;font-weight:800;font-size:clamp(26px,3.6vw,44px);line-height:1.05;color:var(--cream);text-wrap:balance}
+.hello p.lede{margin:8px auto 0;max-width:44em;color:#ffe9e2;font-size:clamp(14px,1.4vw,16px);line-height:1.4;text-wrap:balance}
+
+/* ---------- Gifts ---------- */
+.floor{position:relative;background:var(--snow);padding:clamp(8px,1vw,14px) max(3vw,12px) clamp(28px,4vw,56px)}
+.floor::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(circle at 20% 30%,#e0dad3 0 2px,transparent 3px) 0 0/90px 70px,
+  radial-gradient(circle at 70% 70%,#e0dad3 0 1.5px,transparent 2.5px) 0 0/120px 90px;opacity:.7}
+.gifts{--cols:7;--rows:2;--gap:clamp(8px,1.4vw,22px);--above:clamp(250px,calc(150px + 10vw),300px);position:relative;z-index:1;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px var(--gap)}
+.gifts>i{display:none}
+.gifts>.gift{flex:none;width:min(calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)),calc((100svh - var(--above)) / var(--rows) / 1.22 - 4px));min-width:72px}
+.gift{position:relative;container-type:inline-size;aspect-ratio:100/122;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gift:focus-visible{outline:3px solid var(--red);outline-offset:6px;border-radius:4px}
+.gift .back,.gift .front{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.gift .front{z-index:1}
+/* Pet layer: visible above the back rim, and inside the box opening below it; the front wall covers the rest */
+.gift .clip{position:absolute;inset:0;clip-path:var(--pre)}
+.gift .lift{position:absolute;display:block}
+.gift .lift{transform:translateY(100%)}
+.gift.open .lift{animation:up .55s cubic-bezier(.2,.8,.35,1) .15s both}
+.gift .lift{transform-origin:var(--ox,50%) 100%}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(var(--hop)) scale(var(--sx),var(--sy))}}
+.gift.free .lift{animation:settle .5s cubic-bezier(.45,0,.55,1) both}
+@keyframes settle{0%{transform:translateY(var(--hop)) scale(var(--sx),var(--sy))}65%{transform:translateY(1.5%) scaleY(.97)}82%{transform:translateY(-1%)}100%{transform:none}}
+.gift.free .clip{clip-path:var(--free)}
+.gift.free.z .clip{z-index:2}
+/* Closed: lid on, flaps down. Open: lid flies off, flaps fold up */
+.gift .lid{transform-box:view-box;transform-origin:50% 60%;transition:transform .6s cubic-bezier(.4,0,.6,1),opacity .45s ease .15s}
+.gift.open .lid{transform:translate(0,-42px) rotate(-16deg);opacity:0}
+.gift .flap{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .45s cubic-bezier(.3,1.5,.5,1) .12s}
+.gift .back .flap{transform-origin:50% 100%}
+.gift.open .flap{transform:none}
+/* Front raffia sits above the pet so its bottom is tucked into the straw */
+.gift .inside{opacity:0;transition:opacity 0s .6s}
+.gift.open .inside{opacity:1;transition-delay:0s}
+.gift .raf{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;opacity:0;transition:opacity .25s ease .1s}
+.gift.open .raf{opacity:1}
+.gift:not(.open){transform-origin:50% 100%}
+body.opened .gift:not(.open){animation:nudge 5s ease-in-out var(--d) infinite}
+@keyframes nudge{0%,86%,100%{transform:none}89%{transform:rotate(-3deg)}92%{transform:rotate(3deg)}95%{transform:rotate(-1.5deg)}}
+.gift .tag .shut{display:block}
+.gift .tag .shown,.gift.open .tag .shut{display:none}
+.gift.open .tag .shown{display:block}
+.hint{position:relative;z-index:1;text-align:center;margin:0 auto 6px;color:var(--ink);font:600 clamp(15px,1.6vw,17px)/1.4 Gabarito,sans-serif}
+.hint button{margin-left:10px;font:700 14px/1 Gabarito,sans-serif;color:var(--cream);background:var(--red);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;vertical-align:1px}
+.hint button:hover{background:var(--red-d)}
+.hint button:focus-visible{outline:3px solid var(--gold-d);outline-offset:3px}
+.hint button[hidden]{display:none}
+.gift .pet{display:block;width:100%;height:auto;transform-origin:50% 100%}
+.gift .pet.jump{animation:jump .6s cubic-bezier(.3,.7,.4,1)}
+/* A pet cropped at the sides bobs down into the straw instead, so the crop stays behind the box walls */
+.gift.crop .pet.jump{animation-name:bob}
+@keyframes bob{0%,60%,100%{transform:none}30%{transform:translateY(4%)}80%{transform:translateY(1.5%)}}
+@keyframes jump{0%,100%{transform:none}30%{transform:translateY(-5%) rotate(-3deg)}55%{transform:translateY(-2%) rotate(2.5deg)}78%{transform:scaleY(.96)}}
+.gift .tag{position:absolute;right:-6%;bottom:5%;z-index:3;font-size:clamp(8px,7.4cqi,13px);padding:.5em .8em .45em 1.5em;clip-path:polygon(.8em 0,100% 0,100% 100%,.8em 100%,0 50%)}
+.gift .tag::before{left:.6em;width:.45em;height:.45em;top:calc(50% - .22em)}
+.gift .tag b{font-size:1.32em}
+.gift .tag span{font-size:1em}
+.gift{--in:color-mix(in srgb,var(--c1) 45%,#1a0d08);--in2:color-mix(in srgb,var(--c1) 62%,#1a0d08);--fl:color-mix(in srgb,var(--c1) 82%,#000);--top:color-mix(in srgb,var(--c1) 86%,#fff)}
+.g-cream{--in:color-mix(in srgb,var(--c1) 55%,#6b5a44);--in2:color-mix(in srgb,var(--c1) 70%,#6b5a44);--fl:color-mix(in srgb,var(--c1) 72%,#a5641b);--top:#fff}
+.g-red{--c1:var(--red);--c2:var(--gold)}
+.g-pine{--c1:var(--pine-l);--c2:var(--red)}
+.g-gold{--c1:var(--gold);--c2:var(--red)}
+.g-cream{--c1:var(--cream);--c2:var(--pine-l)}
+.tag{display:block;background:var(--cream);color:var(--ink);text-align:left;padding:7px 11px 6px 20px;border-radius:2px 8px 8px 2px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);box-shadow:0 2px 0 rgba(58,48,35,.18);transform:rotate(-6deg);transform-origin:0 50%;white-space:nowrap;line-height:1.15;pointer-events:none}
+.tag::before{content:"";position:absolute;left:8px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--sand);box-shadow:inset 0 0 0 1.5px var(--gold-d)}
+.tag b{display:block;font-size:17px;font-weight:800;color:var(--red)}
+.tag span{display:block;font-size:13px;color:var(--body)}
+.g-cream .tag,.g-gold .tag{background:#fff}
+
+/* ---------- Finale ---------- */
+body.party .garland .bulb{animation:chase .9s ease-in-out infinite}
+body.party .garland .bulb:nth-of-type(even){animation-delay:.45s!important}
+@keyframes chase{0%,100%{opacity:1;transform:scale(1.25)}50%{opacity:.3;transform:none}}
+#finale{width:min(94vw,820px,calc((100svh - 230px)*16/9 + 36px));min-width:min(94vw,340px);max-height:96svh;padding:16px 16px 22px;border:0;border-radius:4px;background:var(--cream);color:var(--ink);text-align:center;transform:rotate(-1deg)}
+#finale[open]{animation:drop .7s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes drop{from{transform:translateY(-70vh) rotate(-9deg)}to{transform:rotate(-1deg)}}
+#finale::backdrop{background:rgba(46,10,13,.72)}
+#finale h2{margin:16px 0 0;font-size:clamp(23px,3.6vw,36px);line-height:1.1;font-weight:800;color:var(--red);text-wrap:balance}
+#finale p{margin:4px 0 14px;color:var(--body)}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.acts button{min-height:44px;padding:10px 20px;border:2px solid var(--red);border-radius:999px;background:var(--red);color:var(--cream);font:700 15px/1 Gabarito,sans-serif;cursor:pointer}
+.acts .alt{background:none;color:var(--red)}
+.acts button:focus-visible{outline:3px solid var(--gold-d);outline-offset:3px}
+.photo{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--night)}
+.photo img,.photo svg{position:absolute;display:block}
+.photo svg{left:0;bottom:0;width:100%;height:100%}
+
+/* ---------- Sign-off ---------- */
+.signoff{background:var(--pine);color:var(--cream);text-align:center;padding:clamp(40px,6vw,72px) max(5vw,16px) clamp(34px,5vw,56px);position:relative}
+.signoff::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--red) 0 22px,var(--cream) 22px 44px)}
+.signoff h2{text-wrap:balance;margin:0 auto;max-width:18em;font-size:clamp(28px,4.6vw,44px);line-height:1.08;font-weight:800}
+.signoff p{margin:16px auto 0;max-width:36em;color:#dfeee4}
+.signoff .logo{display:block;width:150px;height:auto;margin:34px auto 10px}
+.signoff a{color:var(--gold);font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
+.signoff .small{font-size:14px;margin-top:8px;color:#b9d3c2}
+
+@media (max-width:640px){
+  /* phones: big boxes in rows of 2-3-3-3-2, sized by width; rows overlap a little where closed boxes are empty */
+  .gifts{--cols:3;--gap:10px}
+  .gifts>.gift{width:min(calc((100% - 2 * var(--gap)) / 3),150px)}
+  .gifts>i{display:block;flex:0 0 100%;height:0;margin-top:-18px}
+  .gift .tag{font-size:8cqi}
+  .hang .tag{display:none}
+  .hang{left:4px}
+  .hello{padding:0 0 50px}
+  .hello h1{padding:0 46px}
+  .moon{right:5%;top:62px}
+}
+@media (prefers-reduced-motion:reduce){
+  #cover,#cover *{transition:none!important}
+  .hang,.star,#cover .peek img,#finale[open]{animation:none}
+  .garland .bulb,body.party .garland .bulb{animation:none}
+  body.opened .gift .lift{animation:none}
+  .gift .pet.jump{animation:none}
+  .gift .lid,.gift .flap{transition:none}
+  .gift.open .lift,.gift.free .lift{animation:none;transform:none}
+  .gift.open .lid{display:none}
+  body.opened .gift:not(.open){animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="cover" role="dialog" aria-label="Holiday card cover">
+  <svg class="paper" aria-hidden="true"><defs><pattern id="paper" width="150" height="130" patternUnits="userSpaceOnUse">
+    <g fill="#a51d22"><path d="M18 40V24L34 11 50 24V40H38V30H30V40Z"/>
+    <g transform="translate(106 88)"><ellipse cx="0" cy="8" rx="9" ry="7.5"/><circle cx="-11" cy="-1" r="3.8"/><circle cx="-4" cy="-7" r="4"/><circle cx="4" cy="-7" r="4"/><circle cx="11" cy="-1" r="3.8"/></g>
+    <path d="M106 8 118 26H112L121 40H91L100 26H94Z"/><path d="M34 74V102M20 81 48 95M48 81 20 95" stroke="#a51d22" stroke-width="4" stroke-linecap="round"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#paper)"/></svg>
+  <div class="rib-v"></div>
+  <div class="rib-h"></div>
+  <svg class="bow" viewBox="0 0 400 250" aria-hidden="true">
+    <path d="M186 130 128 232 163 220 180 246 206 140Z" fill="#f2b95a"/><path d="M214 130 272 232 237 220 220 246 194 140Z" fill="#f2b95a"/>
+    <path d="M200 125C150 40 22 14 20 96 18 184 140 178 200 125Z" fill="#ffcf7d"/><path d="M200 125C250 40 378 14 380 96 382 184 260 178 200 125Z" fill="#ffcf7d"/>
+    <path d="M192 124C150 82 62 62 60 98 58 140 140 146 192 124Z" fill="#c98a3a"/><path d="M208 124C250 82 338 62 340 98 342 140 260 146 208 124Z" fill="#c98a3a"/>
+    <path d="M150 112Q110 92 84 98M250 112Q290 92 316 98" fill="none" stroke="#a5641b" stroke-width="4" stroke-linecap="round"/>
+    <rect x="172" y="94" width="56" height="62" rx="16" fill="#ffcf7d"/><path d="M188 104V146M212 104V146" stroke="#d9a653" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <div class="label">
+    <div class="card"><div class="peek" aria-hidden="true"><img src="/images/holiday2026/topaz.webp" alt=""></div>
+    <div class="tagcard">
+      <small>To you, from</small>
+      <strong>The JWRG pack</strong>
+      <small>Julie Wright Realty Group</small>
+    </div></div>
+    <div><button id="open" type="button">Open your card</button></div>
+  </div>
+  <canvas id="coverSnow" aria-hidden="true"></canvas>
+</div>
+
+<main id="card">
+  <section class="sky">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <span class="moon"></span>
+    <svg class="street" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg class="garland" aria-hidden="true"></svg>
+    <button class="hang" type="button" id="monkey" aria-label="Monkey the cat, hanging from the garland">
+      <img src="/images/holiday2026/monkey.webp" alt="Monkey the cat hanging upside down">
+      <span class="tag"><b>Monkey</b></span>
+    </button>
+    <div class="hello">
+      <p class="eyebrow">Season's greetings</p>
+      <h1>Happy holidays from the JWRG pack</h1>
+      <p class="lede">They've never shown up to a closing, but they're waiting at the door when we get home. From our families, furry ones included, to yours: have a warm and happy holiday season.</p>
+    </div>
+  </section>
+
+  <section class="floor" aria-label="Our pets">
+    <p class="hint"><span id="hintText">Tap a present to see who's inside.</span> <button type="button" id="openAll">Open them all</button><button type="button" id="seePhoto" hidden>See the pack photo</button></p>
+    <div class="gifts" id="gifts"></div>
+  </section>
+
+  <section class="signoff">
+    <h2>Wishing you a merry Christmas and a happy new year</h2>
+    <p>Thank you for being part of our year. We can't wait to see what 2027 brings for you.</p>
+    <svg class="logo" viewBox="0 0 98 24" role="img" aria-label="JWRG"><path fill="#fff" d="M21,21.96954H5.01459c-1.65441,0-2.99655-1.33934-2.99999-3.09099l-.01463-7.90901h6.00003v4c0,.55228.44772,1,1,1h8c.55228,0,1-.44772,1-1v-6.96954h-2V2h8v16.8723c0,1.75409-1.34315,3.09724-3,3.09724ZM48,19.02122V2h-6v13.02122c0,.55228-.44772,1-1,1h-1v-7.98939h-6v7c0,.55228-.44772,1-1,1h-1V2.02122h-6v20h19c1.65685,0,3-1.34315,3-3ZM96,2h-19c-1.65685,0-3,1.34315-3,3v14c0,1.65685,1.34315,3,3,3h19.00001l-.00022-11h-5.99979v5h-9c-.55228,0-1-.44772-1-1v-6c0-.55228.44772-1,1-1h14.99988l.00012-6ZM72,7v-2.03052c0-1.65869-1.34619-3.00269-3.00488-3l-18.99512.03052v20h6v-6h9c.55225,0,1,.44775,1,1v5h6v-8c0-2.65686-1.34326-4-3-4,1.65674,0,3-1.34314,3-3ZM65,10h-9v-2h9c.55225,0,1,.44775,1,1s-.44775,1-1,1Z"/></svg>
+    <p class="small">Julie Wright Realty Group · <a href="/">juliewrightrealtygroup.com</a></p>
+  </section>
+</main>
+
+<dialog id="finale" aria-labelledby="finaleTitle">
+  <div class="photo" id="photo" role="img" aria-label="All fifteen pets together in the snow"></div>
+  <h2 id="finaleTitle">Merry Christmas from the whole pack</h2>
+  <p>Thank you for being part of our year. See you in 2027.</p>
+  <div class="acts"><button type="button" id="finaleClose">Back to the presents</button><button type="button" id="rewrap" class="alt">Wrap them back up</button></div>
+</dialog>
+
+<script is:inline>
+{
+  // x, w, b place the cutout in the 100x140 box; the last field lists its clean (uncropped) edges:
+  // L/R may spill past the box sides, B hops out and settles overlapping the front wall
+  const pets = [
+    ['Rascal & Piper', 'rascal-piper', 'red', 9, 82, 120, 'LR'],
+    ['Black Jack', 'black-jack', 'pine', 8, 84, 121, 'LR'],
+    ['Rummy', 'rummy', 'gold', 9, 82, 121, 'LR'],
+    ['Raven', 'raven', 'cream', 8, 92, 123, 'R'],
+    ['Monty', 'monty', 'pine', 9.5, 81, 155, ''],
+    ['Piper', 'piper', 'red', 30, 40, 131, 'LRB'],
+    ['Schnitzel', 'schnitzel', 'gold', 8, 74, 122, 'R'],
+    ['Opal', 'opal', 'red', 21, 58, 120, 'LR'],
+    ['Toffee', 'toffee', 'cream', 1, 98, 125, 'LR'],
+    ['Topaz', 'topaz', 'pine', 21, 58, 121, 'LR'],
+    ['Journey', 'journey', 'gold', 31, 38, 125, 'LR'],
+    ['Mollie', 'mollie', 'red', 30, 62, 121, 'L'],
+    ['Rylie', 'rylie', 'pine', 14, 72, 125, 'LR'],
+  ];
+  const ASPECT = {'rascal-piper':1.025,'black-jack':1.404,'rummy':1.4375,'raven':1.386,'monty':.668,'piper':.424,'schnitzel':.933,'opal':.75,'toffee':1.568,'topaz':.749,'journey':.45,'mollie':.717,'rylie':.814};
+  // Clip polygon once the pet has settled: open on its clean edges, box walls on cropped ones
+  const B = 56, F = 118;
+  const pt = (x, y) => `${x}% ${((y - 18) / 1.22).toFixed(2)}%`;
+  // A cropped side stays behind that side's flap, whose inner edge leans out from (15,56) to (8,42)
+  const clipFor = (edges, free) => {
+    const L = edges.includes('L'), R = edges.includes('R'), Bc = free && edges.includes('B');
+    const bot = Bc ? 260 : F, p = [];
+    p.push(...(L ? [pt(-40, -100)] : [pt(8, -100)]), ...(R ? [pt(140, -100)] : [pt(92, -100)]));
+    if (R && free) p.push(pt(140, bot)); else p.push(...(R ? [pt(140, B)] : [pt(92, 42)]), pt(85, B), pt(92, F), ...(Bc ? [pt(92, bot)] : []));
+    if (L && free) p.push(pt(-40, bot)); else p.push(...(Bc ? [pt(8, bot)] : []), pt(8, F), pt(15, B), ...(L ? [pt(-40, B)] : [pt(8, 42)]));
+    return `polygon(${p.join(',')})`;
+  };
+  // How far up the pet hops before settling: clean-bottomed pets clear the front rim first
+  const hop = (file, w, b, edges) => {
+    const h = w / ASPECT[file];
+    return edges.includes('B') ? -((b - 110) / h * 100).toFixed(1) : -6;
+  };
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // Box tilted ~70° toward the viewer: 100x140 units, back rim y=56, front rim y=118, short front wall
+  const BACK = `<svg class="back" viewBox="0 18 100 122" preserveAspectRatio="none" aria-hidden="true">
+      <ellipse cx="50" cy="137" rx="48" ry="4" fill="rgba(58,48,35,.16)"/>
+      <g class="flap"><polygon points="17,56 83,56 79,38 21,38" fill="var(--fl)"/><polygon points="45,56 55,56 54.3,38 45.7,38" fill="var(--c2)"/></g>
+      <g class="inside"><polygon points="15,56 85,56 92,118 8,118" fill="var(--in)"/>
+      <polygon points="17.5,63 82.5,63 87.5,118 12.5,118" fill="var(--in2)"/>
+      {{RAFFIA}}</g>
+    </svg>`;
+  const FRONT = `<svg class="front" viewBox="0 18 100 122" preserveAspectRatio="none" aria-hidden="true">
+      <polygon class="flap" points="15,56 8,118 1,104 8,42" fill="var(--fl)"/>
+      <polygon class="flap" points="85,56 92,118 99,104 92,42" fill="var(--fl)"/>
+      <rect x="8" y="118" width="84" height="18" rx="1" fill="var(--c1)"/>
+      <rect x="8" y="132" width="84" height="4" fill="rgba(0,0,0,.12)"/>
+      <rect x="8" y="118" width="84" height="2" fill="rgba(255,255,255,.18)"/>
+      <rect x="44" y="118" width="12" height="18" fill="var(--c2)"/>
+      <g class="lid">
+        <polygon points="15,56 85,56 92,118 8,118" fill="var(--top)"/>
+        <polygon points="45.5,56 54.5,56 56,118 44,118" fill="var(--c2)"/>
+        <polygon points="11.84,84 88.16,84 89.06,92 10.94,92" fill="var(--c2)"/>
+        <ellipse cx="39" cy="80" rx="11.5" ry="7" transform="rotate(-20 39 80)" fill="var(--c2)"/>
+        <ellipse cx="61" cy="80" rx="11.5" ry="7" transform="rotate(20 61 80)" fill="var(--c2)"/>
+        <ellipse cx="39.6" cy="80.6" rx="5.6" ry="3" transform="rotate(-20 39 80)" fill="rgba(0,0,0,.18)"/>
+        <ellipse cx="60.4" cy="80.6" rx="5.6" ry="3" transform="rotate(20 61 80)" fill="rgba(0,0,0,.18)"/>
+        <polygon points="48,88 42,103 46.5,101.5 49.5,105 51,90" fill="var(--c2)"/>
+        <polygon points="52,88 58,103 53.5,101.5 50.5,105 49,90" fill="var(--c2)"/>
+        <circle cx="50" cy="86" r="4.8" fill="var(--c2)"/>
+        <circle cx="50" cy="86" r="4.8" fill="rgba(0,0,0,.12)"/>
+      </g>
+    </svg>`;
+
+  // Raffia: a seeded tangle of straw strands filling the bottom of the box opening (behind the pet),
+  // plus a front layer drawn over the pet, so the pet looks like it is sitting down in the straw
+  const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const STRAW = ['#e9cf94', '#d8b46a', '#c99a4b', '#f4e3b8', '#b98a3e'];
+  const strand = (r, x, y, len, amp, dir = 1) => {
+    let d = `M${x.toFixed(1)} ${y.toFixed(1)}`, cx = x, cy = y;
+    const segs = 3 + Math.floor(r() * 3), step = len / segs, a = (r() - .5) * .5;
+    for (let k = 0; k < segs; k++) {
+      const nx = cx + step * dir, ny = cy + step * a + (r() - .5) * amp * .6;
+      d += ` Q${((cx + nx) / 2).toFixed(1)} ${(cy + (k % 2 ? amp : -amp) * (.6 + r() * .6)).toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)}`;
+      cx = nx; cy = ny;
+    }
+    return d;
+  };
+  const raffia = seed => {
+    const r = rnd(seed), left = y => 15 - 7 * (y - 56) / 62;
+    // lumpy top edge of the mound
+    const top = x => 92 + 3.2 * Math.sin(x / 9 + seed) + 2 * Math.sin(x / 4.3 + seed * 2);
+    let base = `M${left(118)} 118`;
+    for (let x = 10; x <= 90; x += 4) base += ` L${x} ${top(x).toFixed(1)}`;
+    base += ` L${100 - left(118)} 118Z`;
+    let out = `<path d="${base}" fill="#a77a35"/><g fill="none" stroke-linecap="round">`;
+    for (let n = 0; n < 70; n++) {
+      const y = 90 + Math.pow(r(), .7) * 27, lx = left(y) + 1, w = 100 - 2 * lx;
+      const len = 7 + r() * 13, x = lx + r() * (w - len), dir = r() < .5 ? 1 : -1;
+      const x0 = dir > 0 ? x : x + len;
+      if (y < top(x0) - 2.5) continue;
+      out += `<path d="${strand(r, x0, y, len, 1.4 + r() * 1.6, dir)}" stroke="${STRAW[Math.floor(r() * 5)]}" stroke-width="${(.9 + r() * .8).toFixed(2)}"/>`;
+    }
+    return out + '</g>';
+  };
+  const frontRaffia = seed => {
+    const r = rnd(seed + 7), left = y => 15 - 7 * (y - 56) / 62;
+    const top = x => 112.5 + 1.4 * Math.sin(x / 6 + seed) + .9 * Math.sin(x / 2.7 + seed * 3);
+    let base = `M${left(118) - .5} 119`;
+    for (let x = 9; x <= 91; x += 3) base += ` L${x} ${top(x).toFixed(1)}`;
+    base += ` L${100.5 - left(118)} 119Z`;
+    let out = `<svg class="raf" viewBox="0 18 100 122" preserveAspectRatio="none" aria-hidden="true"><path d="${base}" fill="#b98a3e"/><g fill="none" stroke-linecap="round">`;
+    for (let n = 0; n < 60; n++) {
+      const y = 105.5 + Math.pow(r(), .6) * 13, lx = left(y) + .5, w = 100 - 2 * lx;
+      const len = 6 + r() * 11, x = lx + r() * (w - len), dir = r() < .5 ? 1 : -1;
+      out += `<path d="${strand(r, dir > 0 ? x : x + len, y, len, 1.2 + r() * 1.4, dir)}" stroke="${STRAW[Math.floor(r() * 5)]}" stroke-width="${(.8 + r() * .7).toFixed(2)}"/>`;
+    }
+    return out + '</g></svg>';
+  };
+
+  // Squish at the top of the hop: narrow enough that no clean side reaches past the box walls,
+  // so nothing pops into view when the pet moves in front of the box and spreads back out
+  const squish = (x, w, edges) => {
+    const cx = x + w / 2, half = w / 2;
+    let sx = 1;
+    // one cropped side: squeeze toward it, so the crop never leaves the wall
+    if (edges === 'R') sx = (86 - x) / w;
+    else if (edges === 'L') sx = (x + w - 14) / w;
+    else {
+    if (edges.includes('L')) sx = Math.min(sx, (cx - 14) / half);
+    if (edges.includes('R')) sx = Math.min(sx, (86 - cx) / half);
+    }
+    sx = Math.max(.5, Math.min(1, sx));
+    return [sx.toFixed(3), Math.min(.94, 1 - (1 - sx) * .4).toFixed(3)];
+  };
+
+  const gifts = document.getElementById('gifts');
+  gifts.innerHTML = pets.map(([name, file, wrap, x, w, b, edges], i) => `
+    <button class="gift g-${wrap}${edges ? ' z' : ''}${/L.*R/.test(edges) ? '' : ' crop'}" type="button" style="--d:${(1.5 + i * 0.37).toFixed(2)}s" data-name="${esc(name)}" aria-label="A present. Tap to open.">
+      ${BACK.replace('{{RAFFIA}}', raffia(i * 97 + 13))}
+      <span class="clip" style="--pre:${clipFor(edges, false)};--free:${clipFor(edges, true)}"><span class="lift" style="left:${x}%;width:${w}%;bottom:${((140 - b) / 1.22).toFixed(2)}%;--hop:${hop(file, w, b, edges)}%;--ox:${edges === 'R' ? 0 : edges === 'L' ? 100 : 50}%;--sx:${squish(x, w, edges)[0]};--sy:${squish(x, w, edges)[1]}"><img class="pet" src="/images/holiday2026/${file}.webp" alt="${esc(name)}"></span></span>
+      ${FRONT}
+      ${frontRaffia(i * 97 + 13)}
+      <span class="tag"><span class="shut"><b>To you</b><span>Tap to open</span></span><span class="shown"><b>${esc(name)}</b></span></span>
+    </button>${[1, 4, 7, 10].includes(i) ? '<i></i>' : ''}`).join('');
+
+  const jump = img => {
+    img.classList.remove('jump');
+    void img.offsetWidth;
+    img.classList.add('jump');
+  };
+  const openAll = document.getElementById('openAll');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  gifts.addEventListener('animationend', e => {
+    if (e.animationName === 'up') e.target.closest('.gift').classList.add('free');
+  });
+  const hintText = document.getElementById('hintText'), seePhoto = document.getElementById('seePhoto');
+  const finale = document.getElementById('finale');
+  let finaleTimer;
+  const progress = () => {
+    const n = gifts.querySelectorAll('.gift.open').length, all = n === pets.length;
+    lightStreet(n / pets.length);
+    openAll.hidden = all; seePhoto.hidden = !all;
+    hintText.textContent = all ? "Everyone's out! Tap a pet to say hello." : "Tap a present to see who's inside.";
+    return all;
+  };
+  const showFinale = () => { if (!finale.open) finale.showModal(); };
+  const openGift = gift => {
+    gift.classList.add('open');
+    if (still.matches) gift.classList.add('free');
+    gift.setAttribute('aria-label', `${gift.dataset.name}. Tap to say hello.`);
+    if (progress()) {
+      document.body.classList.add('party');
+      snowfall.forEach(f => f.storm(true));
+      finaleTimer = setTimeout(showFinale, still.matches ? 600 : 2600);
+    }
+  };
+  const calm = () => { document.body.classList.remove('party'); snowfall.forEach(f => f.storm(false)); };
+  finale.addEventListener('close', calm);
+  finale.addEventListener('click', e => { if (e.target === finale) finale.close(); });
+  document.getElementById('finaleClose').addEventListener('click', () => finale.close());
+  seePhoto.addEventListener('click', () => { clearTimeout(finaleTimer); showFinale(); });
+  document.getElementById('rewrap').addEventListener('click', () => {
+    finale.close();
+    gifts.querySelectorAll('.gift').forEach(g => {
+      g.classList.remove('open', 'free');
+      g.querySelector('.pet').classList.remove('jump');
+      g.setAttribute('aria-label', 'A present. Tap to open.');
+    });
+    progress();
+    openAll.focus({preventScroll: true});
+  });
+  gifts.addEventListener('click', e => {
+    const gift = e.target.closest('.gift');
+    if (!gift) return;
+    if (gift.classList.contains('open')) jump(gift.querySelector('.pet'));
+    else openGift(gift);
+    burst(gift);
+  });
+  openAll.addEventListener('click', () => {
+    [...gifts.querySelectorAll('.gift:not(.open)')].forEach((g, k) => setTimeout(() => { if (!g.classList.contains('open')) { openGift(g); burst(g); } }, k * 140));
+  });
+  document.getElementById('monkey').addEventListener('click', e => burst(e.currentTarget));
+
+  // Garland: same swag shape as before, but drawn in real pixels so the rope and bulbs keep their proportions
+  const garland = document.querySelector('.garland');
+  const bulbColors = ['#ffcf7d', '#fff8ec', '#ffcf7d', '#e8484d'];
+  const drawGarland = () => {
+    const W = garland.clientWidth, H = garland.clientHeight;
+    if (!W || !H) return;
+    const sx = W / 1200, sy = H / 150, P = (x, y) => `${(x * sx).toFixed(1)} ${(y * sy).toFixed(1)}`;
+    const d = dy => `M${P(-20, 18 - dy)} Q${P(150, 120 - dy)} ${P(320, 40 - dy)} T${P(640, 40 - dy)} T${P(960, 40 - dy)} T${P(1220, 22 - dy)}`;
+    const t = H / 84;  // stroke scale: 1 at the tallest garland
+    let g = `<path d="${d(0)}" fill="none" stroke="#14361f" stroke-width="${(19 * t).toFixed(1)}" stroke-linecap="round"/>`
+      + `<path d="${d(0)}" fill="none" stroke="#2f6b4a" stroke-width="${(12 * t).toFixed(1)}" stroke-dasharray="${2 * t} ${6 * t}" stroke-linecap="round"/>`
+      + `<path d="${d(3)}" fill="none" stroke="#1f4d36" stroke-width="${(6 * t).toFixed(1)}" stroke-dasharray="${1.5 * t} ${8 * t}" stroke-linecap="round"/>`;
+    garland.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    garland.innerHTML = g;
+    const path = garland.querySelector('path'), len = path.getTotalLength();
+    const n = Math.max(6, Math.round(len / (78 * t)));
+    for (let i = 1; i < n; i++) {
+      const p = path.getPointAtLength(len * i / n);
+      g += `<rect x="${(p.x - 2.6 * t).toFixed(1)}" y="${(p.y + 1 * t).toFixed(1)}" width="${(5.2 * t).toFixed(1)}" height="${(4.6 * t).toFixed(1)}" rx="${t.toFixed(1)}" fill="#a5641b"/>`
+        + `<circle class="bulb" cx="${p.x.toFixed(1)}" cy="${(p.y + 10 * t).toFixed(1)}" r="${(5.6 * t).toFixed(1)}" fill="${bulbColors[i % 4]}" style="animation-delay:${(i % 5) * 0.45}s"/>`;
+    }
+    garland.innerHTML = g;
+  };
+  drawGarland();
+  new ResizeObserver(drawGarland).observe(garland);
+
+  // A snowy street along the bottom of the sky, drawn in real pixels. Houses stay low under the greeting
+  // and grow toward the sides. Each present opened lights more windows.
+  const sky = document.querySelector('.sky'), street = document.querySelector('.street'), lede = document.querySelector('.lede');
+  const WALLS = ['#b52126', '#e3c9a0', '#2f6b4a', '#c98a3a', '#fff8ec', '#8f1a1e'];
+  const house = (x, y, w, h, c, r) => {
+    const wall = h * .56, top = y - wall, peak = y - h, o = w * .09, m = x + w / 2, n = v => v.toFixed(1);
+    const roof = c === '#8f1a1e' || c === '#b52126' ? '#3a2a20' : '#7a3b22';
+    const cols = w > h * .85 ? 3 : 2, ws = Math.min(w / (cols * 2 + 1), h * .15), gap = (w - cols * ws) / (cols + 1);
+    let g = `<g class="house">`;
+    if (r > .4) g += `<rect x="${n(x + w * .7)}" y="${n(peak + h * .02)}" width="${n(w * .13)}" height="${n(h * .3)}" fill="#6b3524"/><rect x="${n(x + w * .68)}" y="${n(peak - h * .02)}" width="${n(w * .17)}" height="${n(h * .06)}" rx="${n(h * .025)}" fill="#fff"/>`;
+    g += `<rect x="${n(x)}" y="${n(top - 1)}" width="${n(w)}" height="${n(wall + 8)}" fill="${c}"/>`
+      + `<path d="M${n(x - o)} ${n(top)}L${n(m)} ${n(peak)}L${n(x + w + o)} ${n(top)}Z" fill="${roof}"/>`;
+    // snow cap: follows the roof line, with a scalloped lower edge
+    const L = x - o, R = x + w + o, k = .74, lx = m + (L - m) * k, rx = m + (R - m) * k, ly = peak + (top - peak) * k, st = (rx - lx) / 4;
+    g += `<path d="M${n(m)} ${n(peak - h * .03)}L${n(rx + w * .03)} ${n(ly)}` + [1, 2, 3, 4].map(i => `Q${n(rx - st * (i - .5))} ${n(ly + (i % 2 ? h * .1 : -h * .04))} ${n(rx - st * i)} ${n(ly)}`).join('') + `Z" fill="#fff"/>`;
+    const door = Math.floor(r * 10) % cols;
+    for (let i = 0; i < cols; i++) {
+      const wx = x + gap + i * (ws + gap);
+      if (i === door) g += `<path d="M${n(wx)} ${n(y + 6)}V${n(y - wall * .5)}H${n(wx + ws)}V${n(y + 6)}Z" fill="#4a2a1c"/>`;
+      else g += `<rect class="win" x="${n(wx)}" y="${n(top + wall * .3)}" width="${n(ws)}" height="${n(ws * 1.15)}"/><rect x="${n(wx - 1)}" y="${n(top + wall * .3 + ws * 1.15)}" width="${n(ws + 2)}" height="${n(Math.max(1.5, h * .025))}" fill="#fff"/>`;
+    }
+    return g + '</g>';
+  };
+  const tree = (x, y, h) => {
+    const n = v => v.toFixed(1), t = (b, tp, w, c) => `<path d="M${n(x)} ${n(y - h * tp)}L${n(x + h * w)} ${n(y - h * b)}H${n(x - h * w)}Z" fill="${c}"/>`;
+    return `<rect x="${n(x - h * .04)}" y="${n(y - h * .15)}" width="${n(h * .08)}" height="${n(h * .2)}" fill="#4a2a1c"/>` + t(.1, .7, .3, '#1f4d36') + t(.38, 1, .22, '#2f6b4a') + t(.78, 1, .08, '#fff');
+  };
+  let opened = 0;
+  function lightStreet(f) {
+    opened = f;
+    const hs = [...street.querySelectorAll('.house')];
+    if (!hs.length) return;
+    const on = Math.ceil(hs.length * (.2 + .8 * f));
+    // stride through the row so lights come on all along the street
+    let step = 7; while (hs.length % step === 0) step += 2;
+    hs.forEach((_, i) => hs[(i * step) % hs.length].classList.toggle('lit', i < on));
+  }
+  const drawStreet = () => {
+    const W = street.clientWidth, H = street.clientHeight, r = rnd(4211);
+    if (!W) return;
+    const box = street.getBoundingClientRect(), t = lede.getBoundingClientRect(), wide = W > 640;
+    const half = wide ? Math.min(t.width / 2, W * .23) + 14 : W, ground = x => H - 17 - 7 * Math.sin(x / W * 9 + .6);
+    const room = box.bottom - t.bottom - 22;
+    let g = '', x = -12;
+    while (x < W) {
+      const center = Math.abs(x + 20 - W / 2) < half + 24 || !wide;
+      const far = Math.min(1, Math.max(0, (Math.abs(x - W / 2) - half) / (W / 2 - half)));
+      const hh = (center ? Math.max(20, Math.min(room - 2, wide ? 40 : 46)) : H * (.4 + .24 * far)) * (.84 + r() * .16);
+      const w = hh * (.78 + r() * .4), y = ground(x + w / 2) + 3;
+      if (r() < .3) { g += tree(x + hh * .24, y, hh * (.7 + r() * .25)); x += hh * .55; continue; }
+      g += house(x, y, w, hh, WALLS[Math.floor(r() * WALLS.length)], r());
+      x += w * 1.24;
+    }
+    let hill = `M0 ${H}`;
+    for (let i = 0; i <= 60; i++) { const px = W * i / 60; hill += `L${px.toFixed(1)} ${ground(px).toFixed(1)}`; }
+    g += `<path d="${hill}L${W} ${H}Z" fill="#f1eeea"/>`;
+    street.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    street.innerHTML = g;
+    lightStreet(opened);
+  };
+  { // stars, clear of the greeting
+    const r = rnd(88);
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement('span'), z = 2 + r() * 2.5;
+      s.className = 'star';
+      s.style.cssText = `left:${((i % 2 ? 72 : 0) + r() * 28).toFixed(1)}%;top:${(22 + r() * 42).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-delay:${(-r() * 4).toFixed(1)}s`;
+      sky.prepend(s);
+    }
+  }
+  progress();
+  new ResizeObserver(drawStreet).observe(sky);
+
+  // The pack photo: [file, left %, width %, bottom %, layer]. Cropped sides tuck behind a neighbour or the frame.
+  const PACK = [
+    ['rylie', -1, 20, 16, 1], ['schnitzel', 32, 18, 15, 1], ['topaz', 20, 15, 15, 2], ['piper', 49, 10.5, 17, 2], ['journey', 57.5, 11, 17, 2], ['monty', 63, 21, 6, 1], ['mollie', 78, 23, 14, 2],
+    ['raven', -1, 26, 2, 4], ['rascal-piper', 23, 19, 1, 5], ['toffee', 39, 24, 3, 4], ['opal', 59, 12, 3, 5], ['black-jack', 68, 18, 3, 6], ['rummy', 83, 17.5, 2, 6],
+  ];
+  document.getElementById('photo').innerHTML =
+    `<svg viewBox="0 0 160 90" style="z-index:0"><circle cx="139" cy="17" r="6" fill="#fff8ec"/>${[[12,14],[30,24],[52,10],[74,20],[96,9],[118,22],[150,34],[8,36],[64,30],[108,32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".6" fill="#ffcf7d"/>`).join('')}<g class="photo-street">${(() => { const r = rnd(77); let g = '', x = -4; while (x < 160) { const h = 20 + r() * 8, w = h * (.8 + r() * .4); g += house(x, 58, w, h, WALLS[Math.floor(r() * 6)], r()); x += w * 1.2; } return g.replaceAll('class="win"', 'fill="#ffcf7d"'); })()}</g><path d="M0 57Q40 51 80 56T160 53V90H0Z" fill="#dcd6cf"/></svg>`
+    + PACK.map(([f, x, w, b, z]) => `<img src="/images/holiday2026/${f}.webp" alt="" style="left:${x}%;width:${w}%;bottom:${b}%;z-index:${z}">`).join('')
+    + `<img src="/images/holiday2026/monkey.webp" alt="" style="left:6%;width:11%;top:3%;z-index:7">`
+    + `<svg viewBox="0 0 160 90" style="z-index:3"><path d="M0 69Q20 65 42 68T86 67T126 68T160 66V90H0Z" fill="#e8e3dd"/></svg>`
+    + `<svg viewBox="0 0 160 90" style="z-index:8"><path d="M0 85Q22 80 46 84T92 83T132 84T160 82V90H0Z" fill="#fff"/><path d="M-4 1Q30 11 62 4T124 5T166 1" fill="none" stroke="#14361f" stroke-width="3.4"/><path d="M-4 1Q30 11 62 4T124 5T166 1" fill="none" stroke="#2f6b4a" stroke-width="2.2" stroke-dasharray=".5 1.2"/>${[8,22,36,50,64,78,92,106,120,134,148].map((x, i) => `<circle cx="${x}" cy="${[6.6,8.6,8.6,7,5.6,5.4,6.4,7.2,7,5.6,4.6][i]}" r="1.2" fill="${bulbColors[i % 4]}"/>`).join('')}</svg>`;
+
+  // Snow, on the cover and over the street
+  const reduce = still.matches;
+  function makeSnow(canvas, density) {
+    const ctx = canvas.getContext('2d');
+    let flakes = [], W = 0, H = 0, calmCount = 0, storming = false, running = false;
+    const flake = y => ({x: Math.random() * W, y, r: 1 + Math.random() * 2.6, s: .3 + Math.random() * .8, w: Math.random() * 6.28});
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,248,236,.85)';
+      for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+    };
+    const size = () => {
+      const d = Math.min(devicePixelRatio || 1, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * d; canvas.height = H * d;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      calmCount = Math.round(W * H / density);
+      flakes = Array.from({length: calmCount}, () => flake(Math.random() * H));
+      draw();
+      if (W && !running && !reduce) { running = true; requestAnimationFrame(tick); }
+    };
+    const tick = () => {
+      if (!W) { running = false; return; }
+      const v = storming ? 2.4 : 1;
+      flakes = flakes.filter(f => {
+        f.y += f.s * v; f.w += .01; f.x += Math.sin(f.w) * .35 * v;
+        if (f.y <= H + 4) return true;
+        if (!storming && flakes.length > calmCount) return false;
+        f.y = -4; f.x = Math.random() * W; return true;
+      });
+      if (storming && flakes.length < calmCount * 4) flakes.push(flake(-4), flake(-4));
+      else if (!storming && flakes.length < calmCount) flakes.push(flake(-4));
+      draw();
+      requestAnimationFrame(tick);
+    };
+    new ResizeObserver(size).observe(canvas);
+    return {storm: on => { storming = on && !reduce; }};
+  }
+  const snowfall = [makeSnow(document.getElementById('snow'), 9000)];
+  makeSnow(document.getElementById('coverSnow'), 11000);
+
+  // Little burst of gold sparkles where a pet is tapped
+  function burst(el) {
+    if (reduce) return;
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('span');
+      const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 60;
+      s.style.cssText = `position:fixed;z-index:30;left:${r.left + r.width / 2}px;top:${r.top + r.height * .2}px;width:8px;height:8px;border-radius:50%;background:${i % 2 ? '#ffcf7d' : '#fff8ec'};pointer-events:none;transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .8s`;
+      document.body.append(s);
+      requestAnimationFrame(() => {
+        s.style.transform = `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 30}px) scale(.4)`;
+        s.style.opacity = '0';
+      });
+      setTimeout(() => s.remove(), 900);
+    }
+  }
+
+  // Cover
+  const page = document.getElementById('card');
+  page.inert = true;
+  const open = () => {
+    if (document.body.classList.contains('opened')) return;
+    document.body.classList.add('opened');
+    page.inert = false;
+    openAll.focus({preventScroll: true});
+    setTimeout(() => document.body.classList.add('gone'), reduce ? 0 : 1700);
+  };
+  document.getElementById('cover').addEventListener('click', open);
+  document.getElementById('open').focus({preventScroll: true});
+}
+</script>
+</body>
+</html>

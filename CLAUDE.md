@@ -100,6 +100,7 @@ src/
 │   ├── 404.astro
 │   ├── accessibility.astro
 │   ├── contact.astro
+│   ├── holiday2026.astro     # Standalone holiday card (no BaseLayout) — see below
 │   ├── index.astro
 │   ├── neighborhood-map.astro
 │   ├── privacy.astro
@@ -419,6 +420,17 @@ Leaflet script lives in the component (rendered on the page), not in a
 - **Linked from** the footer nav (`BaseLayout.astro`) and a "See them on the
   map" `BtnArrow` on `/neighborhoods`. Legacy `/area-neighborhood-map.php` still
   301s here (`astro.config.mjs`).
+
+### Holiday card (`/holiday2026` — 2026-12)
+
+`src/pages/holiday2026.astro` is a **standalone** page: no BaseLayout, nav or
+footer, and its CSS + JS are inline (`is:inline`) so nothing leaks into or out
+of the site styles. Pet cutouts and the share image live in
+`public/images/holiday2026/`. Prerendered, shared by link: `noindex`, and
+deliberately not in the nav, sitemap or `llms.txt`. Pet owners' (agents') names
+stay off the page and out of the file names. Placement of each pet is the `pets`
+array in the script; a side missing from its last field is cropped in the photo
+and must stay hidden behind the box wall.
 
 ### Parade of Homes (`/parade` — launched 2026-10)
 
