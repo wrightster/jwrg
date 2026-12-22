@@ -434,7 +434,8 @@ and must stay hidden behind the box wall. Desktop fits all thirteen presents
 without scrolling (7 + 6); phones (≤640px) go two across and scroll, with the
 pair (Rascal & Piper) alone on the first row.
 `jwrg-holiday-card-2026.jpg` is a static 1200×1560 picture of the card for pasting
-into email (shows at 600 px wide), offered as a download at the bottom of the page;
+into email (shows at 600 px wide), offered as a download at the bottom of the page.
+It prints the short address `jwrgnc.com/holiday2026`, which the office redirects here;
 it's a rendered file, so re-render it if the pets or greeting change.
 
 ### Parade of Homes (`/parade` — launched 2026-10)
