@@ -430,7 +430,9 @@ of the site styles. Pet cutouts and the share image live in
 deliberately not in the nav, sitemap or `llms.txt`. Pet owners' (agents') names
 stay off the page and out of the file names. Placement of each pet is the `pets`
 array in the script; a side missing from its last field is cropped in the photo
-and must stay hidden behind the box wall.
+and must stay hidden behind the box wall. Desktop fits all thirteen presents
+without scrolling (7 + 6); phones (≤640px) go two across and scroll, with the
+pair (Rascal & Piper) alone on the first row.
 
 ### Parade of Homes (`/parade` — launched 2026-10)
 
