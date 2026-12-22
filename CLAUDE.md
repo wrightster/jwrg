@@ -436,7 +436,9 @@ pair (Rascal & Piper) alone on the first row.
 `jwrg-holiday-card-2026.jpg` is a static 1200×1560 picture of the card for pasting
 into email (shows at 600 px wide), offered as a download at the bottom of the page.
 It prints the short address `jwrgnc.com/holiday2026`, which the office redirects here;
-it's a rendered file, so re-render it if the pets or greeting change.
+it and `share.jpg` (the link preview) are rendered files, so re-render both if the
+pets or greeting change. Greeting capitals: Happy Holidays, JWRG Pack, Merry Christmas,
+happy New Year.
 
 ### Parade of Homes (`/parade` — launched 2026-10)
 
