@@ -9,14 +9,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BtnArrow from '../components/BtnArrow.astro';
 import FeaturedListings from '../components/FeaturedListings.astro';
 import FallbackListingLinks from '../components/FallbackListingLinks.astro';
-import { fetchListings } from '../lib/api';
+import { fetchHomeListings } from '../lib/homeListings';
 
 // Build-time listing set for the island's fallback — the no-JS tier otherwise
 // sees only a skeleton here. See FallbackListingLinks.astro.
-let fallbackListings = await fetchListings({ featured: true, perPage: 6 }).catch(() => []);
-if (fallbackListings.length === 0) {
-  fallbackListings = await fetchListings({ perPage: 6 }).catch(() => []);
-}
+const fallbackListings = await fetchHomeListings().catch(() => []);
 
 // Photos are CC0 (StockSnap) — free for commercial use, no attribution required.
 const helpLinks = [

@@ -501,8 +501,9 @@ banner.
   each card headed by the builder's name (centered) over medal labels naming the award (builder: entry
   override, else the listing's builder), with the card's own badge hidden
   (`paradeBadge={false}`) — and the home page's featured strip
-  sorts award winners first (`awardRank()` in `src/data/parade.ts`). What's on
-  the home strip is still the office **featured** flag. A winner keeps its badge
+  sorts award winners first (`awardRank()` in `src/data/parade.ts`). The
+  home strip (`src/lib/homeListings.ts`) leads with office **featured** listings,
+  then fills up to six with the newest others still for sale. A winner keeps its badge
   after the tour ends (as long as the parade stays published); entrants without
   an award drop theirs the day after the last window, as before.
 - **Awards from more than one parade (2026-10-16):** a home can win in another
