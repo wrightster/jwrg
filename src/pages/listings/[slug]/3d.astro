@@ -1,0 +1,62 @@
+---
+// 3D tour of one listing. Exists only when src/data/tours/{slug}.json does and the listing is live here.
+import { fetchListing } from '../../../lib/api';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const files = import.meta.glob('../../../data/tours/*.json');
+const listing = files[`../../../data/tours/${slug}.json`] ? await fetchListing(slug!) : null;
+if (!listing) return new Response('Not found', { status: 404 });
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{listing.address} in 3D</title>
+    <style is:global>
+      html, body { margin: 0; height: 100%; font: 15px/1.4 system-ui, sans-serif; color: #2a2320; }
+      #tour { position: fixed; inset: 0; } #tour canvas { display: block; }
+      .bar { position: fixed; left: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+      .bar button, .bar select { font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #0003; border-radius: 6px; background: #fff; }
+      .bar button[aria-pressed='true'] { background: #b52126; color: #fff; }
+      #where { position: fixed; left: 12px; bottom: 44px; background: #fff; padding: 6px 12px; border-radius: 6px; } #where:empty { display: none; }
+      .note { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 12px; background: #fffd; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div id="tour" data-slug={slug}></div>
+    <div class="bar" id="bar"></div>
+    <div id="where" aria-live="polite"></div>
+    <p class="note">3D model based on builder plans and photos. Furniture is virtual. Measurements are approximate; verify before relying on them.</p>
+    <script>
+      import { roomSize } from '../../../tour3d/geometry';
+      import { Tour } from '../../../tour3d/viewer';
+      import type { House } from '../../../tour3d/types';
+
+      const el = document.getElementById('tour')!, bar = document.getElementById('bar')!, where = document.getElementById('where')!;
+      const houses = import.meta.glob<{ default: unknown }>('../../../data/tours/*.json');
+      const house = (await houses[`../../../data/tours/${el.dataset.slug}.json`]()).default as House;
+      const tour = new Tour(el, house);
+      const buttons = new Map<string, HTMLButtonElement>();
+      const add = (id: string, text: string, go: () => void) => { const b = document.createElement('button'); b.textContent = text; b.onclick = go; bar.append(b); buttons.set(id, b); return b; };
+      add('outside', 'Outside', () => tour.show('outside'));
+      for (const l of [...house.levels].reverse()) add(l.id, l.name, () => tour.show(l.id));
+      add('walk', 'Walk inside', () => tour.enter('1', 'foyer'));
+      let low = false;
+      const lowB = add('low', 'Low walls', () => { low = !low; tour.setLow(low); lowB.setAttribute('aria-pressed', String(low)); });
+      const pick = document.createElement('select'); pick.setAttribute('aria-label', 'Go to a room'); pick.add(new Option('Go to a room…', ''));
+      for (const l of house.levels) for (const r of l.rooms) if (!r.minor && !r.solid && !r.void) pick.add(new Option(`${r.name}, ${roomSize(r)}`, `${l.id}/${r.id}`));
+      pick.onchange = () => { const [l, r] = pick.value.split('/'); if (r) tour.enter(l, r); pick.value = ''; tour.renderer.domElement.focus(); };
+      bar.append(pick);
+      tour.onchange = (view, room) => {
+        for (const [id, b] of buttons) if (id !== 'low') b.setAttribute('aria-pressed', String(id === view));
+        where.textContent = view === 'walk' && room && !room.minor ? `${room.name}, ${roomSize(room)}` : '';
+      };
+      buttons.get('outside')!.setAttribute('aria-pressed', 'true');
+      if (import.meta.env.DEV) Object.assign(window, { tour });
+    </script>
+  </body>
+</html>
