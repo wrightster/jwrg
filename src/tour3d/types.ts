@@ -201,6 +201,8 @@ export interface House {
   solids: Solid[];
   site: Site;
   spots: Spot[];
+  /** Id of the wall that holds the front door, for the "Step inside" sign. */
+  entry?: string;
   views: Record<string, { eye: XYZ; look: XYZ }>;
   /** Printed dimensions: level, text on the plan, axis, from, to. */
   dims: [string, string, 'x' | 'y', string, string][];

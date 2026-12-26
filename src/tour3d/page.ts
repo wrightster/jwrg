@@ -107,7 +107,7 @@ export async function start(load: () => Promise<{ default: unknown }>) {
     const r = tour.room;
     where.textContent = r && !r.minor && !r.solid ? `${r.name}, ${roomSize(r)}` : '';
     showPhoto();
-    if (tour.view === 'walk' && !walked) { walked = true; track('3d-walk-started'); if (!tour.measuring) say(matchMedia('(pointer: coarse)').matches ? 'Drag to look around. Tap the floor to walk there.' : 'Drag to look. Click the floor or use W A S D to walk.', 6000); }
+    if (tour.view === 'walk' && !walked) { walked = true; track('3d-walk-started'); if (!tour.measuring) say(matchMedia('(pointer: coarse)').matches ? 'Drag to look around. Tap the floor or a door to walk there.' : 'Drag to look. Click the floor or a door to walk there, or use W A S D.', 6000); }
   };
   tour.onchange = sync;
 

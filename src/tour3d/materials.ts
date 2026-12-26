@@ -17,10 +17,20 @@ export const FINISHES: Record<string, string> = {
   porcelain: 'flat:#fcfcfb:.15', mirror: 'flat:#dfe6ea:.03:1', glow: 'glow:#fff1d6', dark: 'flat:#0e0f11:.25', leaf: 'flat:#41683a', pot: 'flat:#efece6:.8',
 };
 
+/**
+ * Where two finishes lie in exactly the same plane the graphics chip can't pick one, and the surface flashes.
+ * So each finish gets its own small push towards the viewer: walls least, then joinery, tile, stone, floors and rugs.
+ */
+const WALLS = /^(paint|ceiling|cap|sheath|panel|siding|brick|batten|white)$/, FLOORS = /^(planks|carpet|concrete|osb|decking|hex|herringbone)$/, TILES = /^(subway|stack|stackwhite|marbletile|paver|backsplash|redbrick)$/;
+const rank = (base: string, kind: string, wallFinish: boolean) =>
+  /trim|fascia/.test(base) ? 3 : WALLS.test(base) || wallFinish ? 0 : base === JOINT ? 1 : kind === 'rug' ? 7 : FLOORS.test(kind) ? 6 : kind === 'marble' ? 5 : TILES.test(kind) ? 4 : 2;
+/** The dark line round doors and drawers. */
+export const JOINT = 'flat:#7d766d';
+
 export type Mats = (name: string) => THREE.Material;
 
 export function materials(clip: THREE.Plane[], overrides: Record<string, string> = {}): Mats {
-  const made = new Map<string, THREE.Material>(), S = THREE.DoubleSide;
+  const made = new Map<string, THREE.Material>(), turn = new Map<number, number>(), S = THREE.DoubleSide;
   return (name) => {
     // A trailing ~ is the same finish a little darker: recessed panels, so white joinery still reads.
     const [full, clipped] = name.split('|'), shaded = full.endsWith('~'), base = shaded ? full.slice(0, -1) : full;
@@ -29,13 +39,16 @@ export function materials(clip: THREE.Plane[], overrides: Record<string, string>
     if (base === 'glass') m = new THREE.MeshStandardMaterial({ color: 0xa8c0ce, transparent: true, opacity: 0.2, roughness: 0.04, metalness: 0.2, depthWrite: false, side: S, envMapIntensity: 0.35 });
     else if (base === 'frosted') m = new THREE.MeshStandardMaterial({ color: 0xdfe9ea, emissive: 0x9fb4a8, emissiveIntensity: 0.25, transparent: true, opacity: 0.88, roughness: 0.9, side: S });
     else if (base === 'screen') m = new THREE.MeshBasicMaterial({ color: 0x15161a, transparent: true, opacity: 0.32, depthWrite: false, side: S });
-    else if (base === 'edge' || base === 'blob') m = new THREE.MeshBasicMaterial({ color: 0x1a1512, map: shadeTexture(base), transparent: true, opacity: base === 'edge' ? 0.3 : 0.42, depthWrite: false, side: S, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    else if (base === 'edge' || base === 'blob') m = new THREE.MeshBasicMaterial({ color: 0x1a1512, map: shadeTexture(base), transparent: true, opacity: base === 'edge' ? 0.3 : 0.42, depthWrite: false, side: S, polygonOffset: true, polygonOffsetUnits: -70 });
     else {
       const spec = overrides[base] ?? FINISHES[base] ?? (base.includes(':#') ? base : 'flat:#ff00ff');
       const [kind, hexColor, rough = '.88', metal = '0'] = spec.split(':'), color = new THREE.Color(hexColor);
       if (shaded) color.multiplyScalar(0.9);
       m = kind === 'glow' ? new THREE.MeshBasicMaterial({ color, side: S, toneMapped: false })
         : new THREE.MeshStandardMaterial({ color, map: texture(kind), roughness: +rough, metalness: +metal, side: S });
+      const r = rank(base, kind, base in overrides && kind === 'flat'), n = turn.get(r) ?? 0, push = r * 4 + (n % 4);
+      turn.set(r, n + 1);
+      m.polygonOffset = true; m.polygonOffsetUnits = -push * 2; // No slope factor: it drags surfaces seen edge-on through the wall in front.
     }
     if (clipped) m.clippingPlanes = clip;
     m.name = base;

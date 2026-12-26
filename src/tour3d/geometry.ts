@@ -105,7 +105,7 @@ export function distToSeg(p: XY, a: XY, b: XY): { d: number; q: XY } {
   return { d: Math.hypot(p[0] - q[0], p[1] - q[1]), q };
 }
 
-export interface StairFrame { len: number; z0: number; z1: number; tread: number; riser: number; local(p: XY): { u: number; v: number }; heightAt(p: XY): number | null }
+export interface StairFrame { a: XY; b: XY; len: number; z0: number; z1: number; tread: number; riser: number; local(p: XY): { u: number; v: number }; heightAt(p: XY): number | null }
 
 export function stairFrame(h: House, s: Stair): StairFrame {
   const f = frame(s);
@@ -115,9 +115,11 @@ export function stairFrame(h: House, s: Stair): StairFrame {
     return { u: x * f.d[0] + y * f.d[1], v: x * f.n[0] + y * f.n[1] };
   };
   return {
-    len: f.len, z0, z1, tread: f.len / (s.risers - 1), riser: (z1 - z0) / s.risers, local,
+    a: s.a, b: s.b, len: f.len, z0, z1, tread: f.len / (s.risers - 1), riser: (z1 - z0) / s.risers, local,
     heightAt(p) {
-      if (s.landing && p[0] >= s.landing[0] && p[0] <= s.landing[2] && p[1] >= s.landing[1] && p[1] <= s.landing[3]) return z1;
+      // A little over the edge, so there's no crack between the landing and the doorway it serves.
+      const e = 0.2, l = s.landing;
+      if (l && p[0] >= l[0] - e && p[0] <= l[2] + e && p[1] >= l[1] - e && p[1] <= l[3] + e) return z1;
       const { u, v } = local(p);
       if (u < -0.6 || u > f.len + 0.05 || Math.abs(v) > s.width / 2 + 0.2) return null;
       return z0 + (z1 - z0) * Math.max(0, Math.min(1, u / f.len));

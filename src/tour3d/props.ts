@@ -1,5 +1,6 @@
 /** Fixtures and furniture by kind. Every piece is sized by its footprint, so none of it belongs to one house. */
 import type { Bag } from './bag.ts';
+import { JOINT } from './materials.ts';
 import { Kit } from './kit.ts';
 import type { Item, XYZ } from './types.ts';
 
@@ -26,7 +27,7 @@ function front(k: Kit, mat: string, x: number, y: number, z: number, w: number, 
   const s = Math.min(0.2, h * 0.28, w * 0.25), g = 0.015, X = x + w / 2;
   if (glass) { k.box('dark', X, y - 0.03, z + s, w - 2 * s, 0.02, h - 2 * s); k.box('glow:#cfc6b6', X, y - 0.02, z + s, w - 2 * s, 0.01, 0.05); }
   else k.box(h > 0.62 ? mat + '~' : mat, X, y + 0.015, z + g, w - 2 * g, h > 0.62 ? 0.03 : 0.05, h - 2 * g);
-  k.box('flat:#7d766d', X, y + 0.003, z, w, 0.006, h);
+  k.box(JOINT, X, y + 0.003, z, w, 0.006, h);
   if (h > 0.62) for (const [bx, bz, bw, bh] of [[X, z + g, w - 2 * g, s], [X, z + h - s - g, w - 2 * g, s], [x + s / 2 + g, z + g, s, h - 2 * g], [x + w - s / 2 - g, z + g, s, h - 2 * g]]) k.box(mat, bx, y + 0.035, bz, bw, 0.05, bh);
   if (!pull) return;
   if (pull.side === 0) { const l = Math.min(0.55, w * 0.5), zz = h > 0.62 ? z + h - s / 2 : z + h / 2; k.bar(pull.mat, 0.022, [X - l / 2, y + 0.14, zz], [X + l / 2, y + 0.14, zz]); for (const e of [-1, 1]) k.bar(pull.mat, 0.016, [X + (e * l) / 2.3, y, zz], [X + (e * l) / 2.3, y + 0.14, zz]); }

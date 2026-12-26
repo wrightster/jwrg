@@ -20,7 +20,7 @@ export interface Built {
   doors: Door[];
 }
 /** A door that opens when someone comes near: turn `pivot` by `turn` radians times how far open it is. */
-export interface Door { pivot: THREE.Group; level: number; at: XY; turn: number; open: number; /** Stands open and stays so. */ fixed: boolean; /** The leaf seen from above when fully open: hinge and tip. */ leaf: [XY, XY] }
+export interface Door { pivot: THREE.Group; level: number; at: XY; turn: number; open: number; /** Stands open and stays so. */ fixed: boolean; /** The wall it hangs in, and the way that wall faces. */ wall: string; n: XY; /** The leaf seen from above when fully open: hinge and tip. */ leaf: [XY, XY] }
 
 export function buildHouse(h: House, mats: Mats): Built {
   const root = new THREE.Group(), roof = new THREE.Group(), doors: Door[] = [];
@@ -277,7 +277,7 @@ function doorways(mats: Mats, group: THREE.Group, doors: Door[], lv: Level, leve
       };
       const b = new Bag('|c'), pivot = new THREE.Group(); draw(b, [0, 0, 0], 0);
       pivot.add(...b.meshes(mats, `level ${lv.id} door`)); pivot.position.set(hinge[0], 0, -hinge[1]); pivot.rotation.y = shut + (o.shut ? 0 : turn); pivot.userData.shut = shut;
-      group.add(pivot); doors.push({ pivot, level, at: f.at((o.u0 + o.u1) / 2), turn, open: o.shut ? 0 : 1, fixed: !o.shut, leaf: [hinge, [hinge[0] + Math.cos(shut + turn) * wide, hinge[1] + Math.sin(shut + turn) * wide]] });
+      group.add(pivot); doors.push({ pivot, level, at: f.at((o.u0 + o.u1) / 2), turn, open: o.shut ? 0 : 1, fixed: !o.shut, wall: w.id, n: f.n, leaf: [hinge, [hinge[0] + Math.cos(shut + turn) * wide, hinge[1] + Math.sin(shut + turn) * wide]] });
     }
   }
 }

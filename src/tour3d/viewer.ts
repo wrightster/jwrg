@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildHouse, type Built } from './build.ts';
-import { distToSeg, feet, polyArea, roomRect, roomSize } from './geometry.ts';
+import { distToSeg, feet, polyArea, roomAt, roomRect, roomSize } from './geometry.ts';
 import { sky } from './land.ts';
 import { materials } from './materials.ts';
 import type { House, Room, Spot, XY, XYZ } from './types.ts';
+import { route } from './route.ts';
 import { EYE, Walker } from './walk.ts';
 
 /** The whole house, a floor by its level id, on foot, or standing where a photo was taken. */
@@ -40,12 +41,13 @@ export class Tour {
   private fly?: { p0: THREE.Vector3; t0: THREE.Vector3; p1: THREE.Vector3; t1: THREE.Vector3; k: number };
   private yaw = 0; private pitch = 0;
   private keys = new Set<string>();
-  private goal?: XY;
+  private path: XY[] = [];
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private last = 0; private dirty = true; private lastRoom?: string;
   private el: HTMLElement;
   private glass: THREE.MeshStandardMaterial;
   private pins: THREE.Sprite[] = [];
+  private sign?: THREE.Sprite; private signAt: THREE.Vector3[] = []; private entry?: Built['doors'][number];
   private tags: { el: HTMLElement; level: string; at: THREE.Vector3; size: number }[] = [];
   private tagHost = document.createElement('div');
   private ruler = new THREE.Group(); private rulerTag = document.createElement('output');
@@ -86,7 +88,7 @@ export class Tour {
     Object.assign(this.orbit, { enableDamping: !this.calm, dampingFactor: 0.08, minDistance: 12, maxDistance: 170, maxPolarAngle: 1.5 });
     this.orbit.addEventListener('change', () => { this.dirty = true; this.stepAside(); this.onmove?.(); });
     this.walker = new Walker(house);
-    this.makePins(); this.makeTags(); this.pointer(); this.keyboard();
+    this.makePins(); this.makeSign(); this.makeTags(); this.pointer(); this.keyboard();
     new ResizeObserver(() => this.resize()).observe(el);
     this.resize();
     this.show('outside', true);
@@ -102,7 +104,7 @@ export class Tour {
     if (view !== 'photo') { this.spot = -1; for (const d of this.built.doors) d.pivot.visible = true; }
     this.orbit.enabled = !foot;
     this.camera.fov = view === 'walk' ? this.walkFov : 45;
-    this.camera.near = view === 'walk' ? 0.15 : view === 'photo' ? 2 : 1;
+    this.camera.near = view === 'walk' ? 0.3 : view === 'photo' ? 2 : 1;
     this.camera.updateProjectionMatrix();
     const i = this.house.levels.findIndex((l) => l.id === view);
     this.liftTo = i >= 0 ? 1 : 0;
@@ -135,7 +137,7 @@ export class Tour {
 
   stand(level: number, at: XY, look: XY, pitch = -0.05) {
     this.walker.place(level, at); this.eyeZ = undefined;
-    this.yaw = Math.atan2(look[0] - at[0], look[1] - at[1]); this.pitch = pitch; this.goal = undefined;
+    this.yaw = Math.atan2(look[0] - at[0], look[1] - at[1]); this.pitch = pitch; this.path = [];
     this.show('walk');
   }
 
@@ -145,7 +147,7 @@ export class Tour {
     if (!s) return;
     this.spot = i;
     const level = this.house.levels.findIndex((l) => l.id === s.level);
-    this.walker.place(level, s.at); this.goal = undefined;
+    this.walker.place(level, s.at); this.path = [];
     this.yaw = rad(s.yaw); this.pitch = rad(s.pitch); this.eyeZ = this.house.levels[level].z + s.eye;
     this.show('photo');
     this.fit(s); this.look();
@@ -239,6 +241,8 @@ export class Tour {
       p.scale.setScalar(this.view === 'walk' ? 0.9 : 2.4);
       p.visible = !this.measuring && this.view !== 'photo' && (this.view === 'outside' ? outside : this.view === 'walk' ? true : level === lv);
     });
+    const r = this.walker.room;
+    if (this.sign) { this.sign.visible = !this.measuring && (this.view === 'outside' || (this.view === 'walk' && (!r || !!r.outdoor))); const k = this.view === 'outside' ? 7 : 2.6; this.sign.scale.set(k, k / 4, 1); this.sign.position.copy(this.signAt[this.view === 'outside' ? 1 : 0]); }
     this.tagHost.hidden = lv < 0; this.tags.forEach((t) => (t.el.hidden = t.level !== this.view));
     if (!this.onFoot) this.tint(lv < 0);
     this.dirty = true;
@@ -265,19 +269,19 @@ export class Tour {
     this.yaw += turn * dt * 1.8;
     let dx = 0, dy = 0;
     if (f || s) {
-      this.goal = undefined;
+      this.path = [];
       const l = Math.hypot(f, s), v = (6.5 * fast * dt) / l;
       dx = (Math.sin(this.yaw) * f + Math.cos(this.yaw) * s) * v; dy = (Math.cos(this.yaw) * f - Math.sin(this.yaw) * s) * v;
-    } else if (this.goal) {
-      const gx = this.goal[0] - this.walker.x, gy = this.goal[1] - this.walker.y, d = Math.hypot(gx, gy), v = Math.min(d, 9 * dt);
-      if (d < 0.25) this.goal = undefined; else { dx = (gx / d) * v; dy = (gy / d) * v; }
+    } else if (this.path.length) {
+      const gx = this.path[0][0] - this.walker.x, gy = this.path[0][1] - this.walker.y, d = Math.hypot(gx, gy), v = Math.min(d, 9 * dt);
+      if (d < 0.25) this.path.shift(); else { dx = (gx / d) * v; dy = (gy / d) * v; }
     }
-    if ((dx || dy) && !this.walker.move(dx, dy)) this.goal = undefined;
+    if ((dx || dy) && !this.walker.move(dx, dy)) this.path = [];
     const want = this.walker.z + EYE, from = this.eyeZ ?? want;
     this.eyeZ = Math.abs(want - from) > 6 ? want : from + (want - from) * Math.min(1, dt * 9);
     if (dx || dy || turn || Math.abs(want - this.eyeZ) > 0.002) this.look();
     const id = this.walker.room?.id;
-    if (id !== this.lastRoom) { this.lastRoom = id; this.onchange?.(); }
+    if (id !== this.lastRoom) { this.lastRoom = id; this.refresh(); this.onchange?.(); }
   }
 
   private spin(dt: number) {
@@ -358,19 +362,40 @@ export class Tour {
     ray.setFromCamera(new THREE.Vector2(((px - b.left) / b.width) * 2 - 1, 1 - ((py - b.top) / b.height) * 2), this.camera);
     // Three.js still tests hidden things, and things sliced off by "Low walls".
     const seen = (o: THREE.Object3D | null): boolean => !o || (o.visible && seen(o.parent));
-    const hits = ray.intersectObjects([this.built.root, ...this.pins], true).filter((h) => seen(h.object) && !(h.object.name.endsWith('|c') && this.cut.distanceToPoint(h.point) < 0));
+    const hits = ray.intersectObjects([this.built.root, ...this.pins, ...(this.sign ? [this.sign] : [])], true).filter((h) => seen(h.object) && !(h.object.name.endsWith('|c') && this.cut.distanceToPoint(h.point) < 0));
     const solid = hits.find((h) => !/:(glass|screen|edge|blob|cap)|site:tree/.test(h.object.name));
     if (this.measuring) { if (solid?.face) this.mark(solid.point, solid.face.normal.clone().transformDirection(solid.object.matrixWorld)); return; }
+    if (solid?.object === this.sign && this.entry) { this.through(this.entry); return; }
     if (solid?.object instanceof THREE.Sprite) { this.photo(solid.object.userData.i); return; }
+    // The first thing hit is a door, glass and all: walk through it. From outside, that means going in.
+    const door = hits.length ? this.built.doors.find((d) => d.pivot === hits.find((h) => !/:(edge|blob|cap)|site:tree/.test(h.object.name))?.object.parent) : undefined;
+    if (door && (this.view === 'walk' || (this.view === 'outside' && door.level === 0))) { this.through(door); return; }
     if (this.view !== 'walk' || !solid?.face) return;
-    // A tap on furniture walks up to it and stops short.
-    if (solid.object.name.startsWith('furniture')) {
-      const gx = solid.point.x - this.walker.x, gy = -solid.point.z - this.walker.y, d = Math.hypot(gx, gy), k = (d - 2.5) / d;
-      if (k > 0) this.goal = [this.walker.x + gx * k, this.walker.y + gy * k];
+    const p = solid.point, n = solid.face.normal.clone().transformDirection(solid.object.matrixWorld);
+    if (n.dot(ray.ray.direction) > 0) n.negate();
+    if (n.y < -0.5 || p.y > this.walker.z + 9) return;
+    // Stairs are climbed, or come down, in one go. Already on them: whichever way the tap points.
+    const w = this.walker, on = w.flight([w.x, w.y], w.z), fl = on ?? w.flight([p.x, -p.z], p.y) ?? (w.level > 0 && p.y < w.z - 1.5 ? w.flight() : undefined);
+    if (fl) {
+      const dir = ray.ray.direction, up = on ? dir.x * (fl.head[0] - fl.foot[0]) - dir.z * (fl.head[1] - fl.foot[1]) > 0 : w.level === fl.from;
+      this.path = [...(on ? [] : route(w, up ? fl.foot : fl.head)), up ? fl.head : fl.foot];
       return;
     }
-    if (Math.abs(solid.face.normal.y) > 0.7 && solid.point.y < this.camera.position.y) this.goal = [solid.point.x, -solid.point.z];
+    // On the floor, go there. At furniture or a wall, walk up to it and stop short.
+    const dx = p.x - this.walker.x, dy = -p.z - this.walker.y, d = Math.hypot(dx, dy) || 1, short = solid.object.name.startsWith('furniture') ? Math.max(0, d - 2.5) / d : 1, off = n.y > 0.7 ? 0 : 1.4;
+    this.path = route(this.walker, [this.walker.x + dx * short + n.x * off, this.walker.y + dy * short - n.z * off]);
   }
+
+  /** Walk through a door to the other side of it. */
+  private through(d: Built['doors'][number]) {
+    if (this.view === 'outside') {
+      const c = this.camera.position, side = Math.sign((c.x - d.at[0]) * d.n[0] + (-c.z - d.at[1]) * d.n[1]) || 1;
+      this.stand(d.level, [d.at[0] + d.n[0] * side * 6, d.at[1] + d.n[1] * side * 6], d.at);
+    }
+    const w = this.walker, side = Math.sign((w.x - d.at[0]) * d.n[0] + (w.y - d.at[1]) * d.n[1]) || 1;
+    this.path = route(w, [d.at[0] - d.n[0] * side * 4.5, d.at[1] - d.n[1] * side * 4.5]);
+  }
+
 
   private keyboard() {
     const c = this.renderer.domElement, used = /^(w|a|s|d|q|e|shift|[-_=+]|arrow(up|down|left|right))$/;
@@ -432,6 +457,19 @@ export class Tour {
       p.userData = { i, level, outside: !probe.room }; if (!lv) return;
       this.pins.push(p); this.scene.add(p);
     });
+  }
+
+  /** "Step inside", over the front door, for anyone looking at the house from outdoors. */
+  private makeSign() {
+    this.entry = this.built.doors.find((d) => d.wall === this.house.entry);
+    if (!this.entry) return;
+    const el = document.createElement('canvas'); el.width = 512; el.height = 128; const c = el.getContext('2d')!, map = new THREE.CanvasTexture(el); map.colorSpace = THREE.SRGBColorSpace;
+    const draw = () => { c.clearRect(0, 0, 512, 128); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(2, 2, 508, 124, 62); c.fill(); c.fillStyle = '#b52126'; c.beginPath(); c.roundRect(10, 10, 492, 108, 54); c.fill(); c.fillStyle = '#fff'; c.font = '700 62px Gabarito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Step inside', 256, 68); map.needsUpdate = true; this.dirty = true; };
+    draw(); document.fonts?.ready.then(draw);
+    const { at, n, level } = this.entry, lv = this.house.levels[level], out = [1, -1].find((s) => { const r = roomAt(lv, [at[0] + n[0] * s * 1.5, at[1] + n[1] * s * 1.5]); return !r || r.outdoor; }) ?? 1;
+    this.sign = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false })); this.sign.name = 'pin';
+    // On foot it hangs on the door; from the street it stands clear of the porch posts.
+    this.signAt = [0.8, 9].map((d) => toWorld([at[0] + n[0] * out * d, at[1] + n[1] * out * d, lv.z + 5.2])); this.scene.add(this.sign);
   }
 
   /** Room names over the floor views. The page's room list is the version for keyboards and screen readers. */
