@@ -14,6 +14,15 @@ export interface Opening {
   glass?: boolean;
   frosted?: boolean;
   name?: string;
+  /** Sash colour seen from outside; white when omitted. */
+  frame?: string;
+  /** Divided lights across the top, as on the front windows. */
+  grid?: boolean;
+  /** Which end the hinge is on (the lower or higher coordinate) and which way the leaf opens along the other axis. */
+  swing?: ['lo' | 'hi', '+' | '-'];
+  /** Stands closed until someone walks up to it. */
+  shut?: boolean;
+  mat?: string;
 }
 
 export interface Wall {
@@ -31,6 +40,8 @@ export interface Wall {
   posts?: number[];
   /** Rails only: how far each end rises above the level floor. */
   slope?: XY;
+  /** Rails: `stair` (wood posts and handrail), `bars` (level black bars) or `deck`. */
+  style?: 'stair' | 'bars' | 'deck';
   openings?: Opening[];
 }
 
@@ -48,6 +59,14 @@ export interface Room {
   ceiling?: number | null;
   /** Small spaces: walkable, but not labelled or listed. */
   minor?: boolean;
+  /** Moulding where wall meets ceiling. */
+  crown?: boolean;
+  /** Panelling up the wall, to this height. */
+  wainscot?: number;
+  /** false leaves out baseboards and door casings (garage, storage). */
+  trim?: boolean;
+  trimMat?: string;
+  ceilingMat?: string;
   heated?: boolean;
   outdoor?: boolean;
   /** Inside a chimney or chase: nothing to walk on. */
@@ -92,6 +111,7 @@ export interface Stair {
   z0?: number;
   z1?: number;
   landing?: [number, number, number, number];
+  mat?: string;
 }
 
 /** A flat roof surface: z = at.z + dx*(x-at.x) + dy*(y-at.y) over a plan polygon. */
@@ -125,7 +145,51 @@ export interface Solid {
   ceiling?: boolean;
 }
 
+/** An upright shape: a profile in x and z, pushed from y0 to y1. */
+export interface Cutout { mat: string; profile: XY[]; y: XY }
+
+/** A fixture or a piece of furniture. `kind` is a name in props.ts; give `box` (footprint) or `at` with `size`. */
+export interface Item {
+  kind: string;
+  level?: string;
+  box?: [number, number, number, number];
+  at?: XY;
+  size?: XY;
+  /** The way the front looks: N is the rear of the lot, S the street; or degrees. */
+  face?: 'N' | 'S' | 'E' | 'W' | number;
+  /** Height above the level's floor. */
+  z?: number;
+  h?: number;
+  /** Furniture is virtual and can be switched off; everything else belongs to the house. */
+  virtual?: boolean;
+  /** Hangs from the ceiling, so it goes when a floor is seen from above. */
+  ceiling?: boolean;
+  mat?: string; top?: string; pull?: string; seat?: string; legs?: string; cover?: string; accent?: string; border?: string;
+  colors?: string[]; pillows?: string[];
+  over?: number; lap?: number; crown?: number; n?: number; rows?: number; r?: number; s?: number; drop?: number; hang?: number; track?: number;
+  at3?: number[]; fire?: [number, number, number];
+  drawers?: boolean; glassTop?: boolean; back?: boolean; sink?: boolean; dishwasher?: boolean; round?: boolean; bare?: boolean; slide?: boolean; metal?: boolean; pedestal?: boolean; arms?: boolean;
+}
+
+export interface Site {
+  lawn: number;
+  /** Smooth rises and dips in the ground: centre, reach, height. */
+  bumps?: { at: XY; r: XY; dz: number }[];
+  paths: { mat: string; poly: XY[] }[];
+  beds?: { mat: string; poly: XY[] }[];
+  /** Woods: a ring sector of trees. Single trees: `at`. */
+  trees?: { at: XY; h: number; pine?: boolean }[];
+  woods?: { poly: XY[]; count: number; h: XY; pine: number }[];
+  shrubs?: { at: XY; r: number; h: number }[];
+}
+
+/** One listing photo and where its camera stood. */
+export interface Spot { photo: string; level: string; at: XY; eye: number; yaw: number; pitch: number; fov: number; title: string }
+
 export interface House {
+  finishes?: Record<string, string>;
+  items: Item[];
+  cutouts?: Cutout[];
   schema: 1;
   slug: string;
   name: string;
@@ -135,8 +199,8 @@ export interface House {
   roofs: Roof[];
   panels: Panel[];
   solids: Solid[];
-  site: { lawn: number; paths: { mat: string; poly: XY[] }[] };
-  spots: { photo: number; level: string; at: XY; eye?: number; look: XY; title?: string }[];
+  site: Site;
+  spots: Spot[];
   views: Record<string, { eye: XYZ; look: XYZ }>;
   /** Printed dimensions: level, text on the plan, axis, from, to. */
   dims: [string, string, 'x' | 'y', string, string][];

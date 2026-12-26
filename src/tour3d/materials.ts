@@ -1,25 +1,42 @@
 import * as THREE from 'three';
+import { shadeTexture, texture } from './textures.ts';
 
-/** Finish name -> colour. Phase A is flat colour only; textures arrive with the finishes. */
-const FLAT: Record<string, number> = {
-  paint: 0xe4ddd3, trim: 0xf6f4ef, sheath: 0xcfc8bc, cap: 0x4a4541, siding: 0x55575d, brick: 0xf1eee7, batten: 0xf4f2ec,
-  white: 0xefece5, shingle: 0x3c3e44, metal: 0x26282c, fascia: 0x2b2d31, oak: 0xb98d5f, carpet: 0xcac4bb, 'brick-tile': 0xb9aea2,
-  'marble-tile': 0xe9e8e6, herringbone: 0xe2ddd4, hex: 0xeeeeec, concrete: 0xc9c7c2, subfloor: 0xc79f6b, deck: 0x7b5638,
-  'wood-dark': 0x4d3222, door: 0x5a3a26, 'door-white': 0xf4f2ee, 'garage-door': 0x44464b, black: 0x1b1b1d, asphalt: 0x8b8783, grass: 0x6c9a45,
+/**
+ * Finish name -> "pattern:#colour[:roughness[:metalness]]". A house file can override any of these in
+ * `finishes`, and may use such a spec directly wherever a finish name is expected.
+ */
+export const FINISHES: Record<string, string> = {
+  paint: 'flat:#dcd2c5', trim: 'flat:#f7f5f1:.55', ceiling: 'flat:#fbfaf7', cap: 'flat:#4a4541', sheath: 'flat:#cfc8bc', panel: 'flat:#f4f2ed:.6',
+  siding: 'lap:#666a72', 'siding-trim': 'flat:#5b5f67', brick: 'brick:#fbf9f4', batten: 'batten:#fbf9f3', 'brick-red': 'redbrick:#8f6656',
+  white: 'brick:#f7f5ef', shingle: 'shingle:#565a64', metal: 'seam:#34373d:.45:.5', fascia: 'flat:#303238', oak: 'planks:#b98d62:.5', 'oak-solid': 'grain:#8a5f3a:.55',
+  carpet: 'carpet:#cfc8bf:1', concrete: 'concrete:#d8d6d1', slab: 'concrete:#b4b2ad:.7', subfloor: 'osb:#d8b27f', framing: 'studs:#d29a5c', deck: 'decking:#7f6650',
+  'wood-dark': 'grain:#5b4130:.55', 'wood-ceiling': 'ceilboards:#543624:.4', lumber: 'grain:#a58a66', 'door-white': 'flat:#f6f4f0:.5', 'door-wood': 'grain:#4c3526:.5', 'garage-door': 'flat:#3c3f45:.6',
+  black: 'flat:#1b1b1d:.5', asphalt: 'asphalt:#a7a19c', grass: 'grass:#7fa63f', mulch: 'mulch:#6a3f2b', straw: 'mulch:#a9714a', stone: 'mulch:#c9c5bd',
+  'brick-tile': 'paver:#c3b7a9:.7', 'marble-tile': 'marbletile:#f3f1ee:.3', herringbone: 'herringbone:#eee8df:.45', hex: 'hex:#f8f7f4:.4',
+  quartz: 'marble:#fbfaf8:.22', cabinet: 'flat:#efede8:.5', 'cabinet-dark': 'grain:#453b36:.5', brass: 'flat:#b08a4a:.3:.8', steel: 'flat:#c3c5c8:.28:.85', nickel: 'flat:#a9a8a5:.3:.8',
+  porcelain: 'flat:#fcfcfb:.15', mirror: 'flat:#dfe6ea:.03:1', glow: 'glow:#fff1d6', dark: 'flat:#0e0f11:.25', leaf: 'flat:#41683a', pot: 'flat:#efece6:.8',
 };
 
 export type Mats = (name: string) => THREE.Material;
 
-export function materials(clip: THREE.Plane[]): Mats {
-  const made = new Map<string, THREE.Material>();
+export function materials(clip: THREE.Plane[], overrides: Record<string, string> = {}): Mats {
+  const made = new Map<string, THREE.Material>(), S = THREE.DoubleSide;
   return (name) => {
-    const [base, clipped] = name.split('|');
+    // A trailing ~ is the same finish a little darker: recessed panels, so white joinery still reads.
+    const [full, clipped] = name.split('|'), shaded = full.endsWith('~'), base = shaded ? full.slice(0, -1) : full;
     let m = made.get(name);
     if (m) return m;
-    if (base === 'glass') m = new THREE.MeshStandardMaterial({ color: 0x9fb9c9, transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
-    else if (base === 'frosted') m = new THREE.MeshStandardMaterial({ color: 0xdfe9ea, transparent: true, opacity: 0.8, roughness: 0.9, side: THREE.DoubleSide });
-    else if (base === 'screen') m = new THREE.MeshBasicMaterial({ color: 0x15161a, transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide });
-    else m = new THREE.MeshStandardMaterial({ color: FLAT[base] ?? 0xff00ff, roughness: 0.88, side: THREE.DoubleSide });
+    if (base === 'glass') m = new THREE.MeshStandardMaterial({ color: 0xa8c0ce, transparent: true, opacity: 0.2, roughness: 0.04, metalness: 0.2, depthWrite: false, side: S, envMapIntensity: 0.35 });
+    else if (base === 'frosted') m = new THREE.MeshStandardMaterial({ color: 0xdfe9ea, emissive: 0x9fb4a8, emissiveIntensity: 0.25, transparent: true, opacity: 0.88, roughness: 0.9, side: S });
+    else if (base === 'screen') m = new THREE.MeshBasicMaterial({ color: 0x15161a, transparent: true, opacity: 0.32, depthWrite: false, side: S });
+    else if (base === 'edge' || base === 'blob') m = new THREE.MeshBasicMaterial({ color: 0x1a1512, map: shadeTexture(base), transparent: true, opacity: base === 'edge' ? 0.3 : 0.42, depthWrite: false, side: S, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    else {
+      const spec = overrides[base] ?? FINISHES[base] ?? (base.includes(':#') ? base : 'flat:#ff00ff');
+      const [kind, hexColor, rough = '.88', metal = '0'] = spec.split(':'), color = new THREE.Color(hexColor);
+      if (shaded) color.multiplyScalar(0.9);
+      m = kind === 'glow' ? new THREE.MeshBasicMaterial({ color, side: S, toneMapped: false })
+        : new THREE.MeshStandardMaterial({ color, map: texture(kind), roughness: +rough, metalness: +metal, side: S });
+    }
     if (clipped) m.clippingPlanes = clip;
     m.name = base;
     made.set(name, m);

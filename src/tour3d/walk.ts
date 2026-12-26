@@ -1,4 +1,4 @@
-import { blockers, distToSeg, roomAt, stairFrame } from './geometry.ts';
+import { blockers, distToSeg, groundAt, roomAt, stairFrame } from './geometry.ts';
 import type { House, XY } from './types.ts';
 
 const RADIUS = 0.7;
@@ -46,6 +46,6 @@ export class Walker {
       return z;
     }
     const lv = this.h.levels[this.level], r = this.room;
-    return r ? lv.z + (r.z ?? 0) : this.h.grade;
+    return r ? lv.z + (r.z ?? 0) : groundAt(this.h, [this.x, this.y]);
   }
 }

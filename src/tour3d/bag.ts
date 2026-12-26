@@ -53,6 +53,31 @@ export class Bag {
     }
   }
 
+  /**
+   * Any three.js geometry, already in local world axes. Texture coordinates are laid on in feet from the
+   * side each face looks at, running along the longer side so wood grain follows the piece.
+   */
+  geo(mat: string, geometry: THREE.BufferGeometry, m: THREE.Matrix4, keepUv = false) {
+    const g = geometry.index ? geometry.toNonIndexed() : geometry, out = this.part(mat);
+    g.computeBoundingBox();
+    const size = g.boundingBox!.getSize(new THREE.Vector3()).toArray(), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
+    const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i);
+      if (keepUv) out.t.push(U.getX(i), U.getY(i));
+      else {
+        const f = i - (i % 3), sum = [0, 1, 2].map((k) => Math.abs(N.getComponent(f, k) + N.getComponent(f + 1, k) + N.getComponent(f + 2, k)));
+        const away = sum.indexOf(Math.max(...sum))
+        // Wood grain follows the piece; tile, brick and the rest keep their courses level.
+        const [a, b] = /grain|wood|oak|lumber/.test(mat) ? [0, 1, 2].filter((k) => k !== away).sort((p, q) => size[q] - size[p]) : away === 0 ? [2, 1] : away === 1 ? [0, 2] : [0, 1];
+        out.t.push(v.getComponent(a), v.getComponent(b));
+      }
+      v.applyMatrix4(m); n.applyMatrix3(nm).normalize();
+      out.p.push(v.x, v.y, v.z); out.n.push(n.x, n.y, n.z);
+    }
+    geometry.dispose();
+  }
+
   meshes(mats: Mats, name = ''): THREE.Mesh[] {
     return [...this.parts].map(([k, g]) => {
       const geo = new THREE.BufferGeometry();
@@ -60,8 +85,9 @@ export class Bag {
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.t, 2));
       const m = new THREE.Mesh(geo, mats(k));
-      const see = /^(glass|frosted|screen)/.test(k);
+      const see = /^(glass|frosted|screen|edge|blob|glow)/.test(k);
       m.castShadow = !see; m.receiveShadow = !see;
+      if (/^(edge|blob)/.test(k)) m.renderOrder = 1; else if (see) m.renderOrder = 2;
       m.name = `${name}:${k}`;
       return m;
     });

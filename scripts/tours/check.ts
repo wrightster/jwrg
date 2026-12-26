@@ -94,8 +94,10 @@ for (const file of files) {
   say(!cut.length, `${walkable.length - cut.length} of ${walkable.length} rooms reachable on foot from the ${start.name.toLowerCase()} ${cut.join(', ')}`);
 
   // Photo spots.
-  const stuck = h.spots.filter((s) => { const lv = h.levels.find((l) => l.id === s.level); return lv && lv.walls.some((w) => distToSeg(s.at, w.a, w.b).d < frame(w).t / 2 + 0.1); });
-  say(!stuck.length, `${h.spots.length} photo spots, none inside a wall ${stuck.map((s) => s.photo).join(', ')}`);
+  const stuck = h.spots.filter((s) => { const l = h.levels.findIndex((x) => x.id === s.level); return l < 0 || segs[l].some((w) => distToSeg(s.at, w.a, w.b).d < w.r - 0.05); });
+  say(!stuck.length, `${h.spots.length} photo spots, none inside a wall ${stuck.map((s) => s.title).join(', ')}`);
+  const same = h.spots.filter((s, i) => h.spots.findIndex((o) => o.photo.slice(-8) === s.photo.slice(-8)) !== i);
+  say(!same.length, `photo spots each have their own photo ${same.map((s) => s.title).join(', ')}`);
 
   // Roof edges that should meet do.
   const z = (r: House['roofs'][number], [x, y]: XY) => r.plane.at[2] + r.plane.dx * (x - r.plane.at[0]) + r.plane.dy * (y - r.plane.at[1]);

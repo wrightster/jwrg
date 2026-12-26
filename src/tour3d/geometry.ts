@@ -124,3 +124,21 @@ export function stairFrame(h: House, s: Stair): StairFrame {
     },
   };
 }
+
+/** Height of the ground outside. */
+export function groundAt(h: House, [x, y]: XY): number {
+  let z = h.grade;
+  for (const b of h.site.bumps ?? []) { const d = Math.hypot((x - b.at[0]) / b.r[0], (y - b.at[1]) / b.r[1]); if (d < 1) { const k = 1 - d * d; z += b.dz * k * k * (3 - 2 * k); } }
+  return z;
+}
+
+/** The part of a polygon on one side of the line where coordinate `axis` equals `at`. */
+export function clip(poly: XY[], axis: 0 | 1, at: number, side: 1 | -1): XY[] {
+  const out: XY[] = [], d = (p: XY) => (p[axis] - at) * side;
+  poly.forEach((p, i) => {
+    const q = poly[(i + 1) % poly.length], a = d(p), b = d(q);
+    if (a >= 0) out.push(p);
+    if (a * b < 0) { const k = a / (a - b); out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]); }
+  });
+  return out.some((p) => d(p) > 1e-4) ? out : [];
+}
