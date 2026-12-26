@@ -7,8 +7,8 @@ import { shadeTexture, texture } from './textures.ts';
  */
 export const FINISHES: Record<string, string> = {
   paint: 'flat:#dcd2c5', trim: 'flat:#f7f5f1:.55', ceiling: 'flat:#fbfaf7', cap: 'flat:#4a4541', sheath: 'flat:#cfc8bc', panel: 'flat:#f4f2ed:.6',
-  siding: 'lap:#666a72', 'siding-trim': 'flat:#5b5f67', brick: 'brick:#fbf9f4', batten: 'batten:#fbf9f3', 'brick-red': 'redbrick:#8f6656',
-  white: 'brick:#f7f5ef', shingle: 'shingle:#565a64', metal: 'seam:#34373d:.45:.5', fascia: 'flat:#303238', oak: 'planks:#b98d62:.5', 'oak-solid': 'grain:#8a5f3a:.55',
+  siding: 'lap:#67676a', 'siding-trim': 'flat:#5c5c60', brick: 'brick:#f1eee7', batten: 'batten:#f3f0e9', 'brick-red': 'redbrick:#8f6656',
+  white: 'brick:#ebe8e0', shingle: 'shingle:#565a64', metal: 'seam:#34373d:.45:.5', fascia: 'flat:#303238', oak: 'planks:#b98d62:.5', 'oak-solid': 'grain:#8a5f3a:.55',
   carpet: 'carpet:#cfc8bf:1', concrete: 'concrete:#d8d6d1', slab: 'concrete:#b4b2ad:.7', subfloor: 'osb:#d8b27f', framing: 'studs:#d29a5c', deck: 'decking:#7f6650',
   'wood-dark': 'grain:#5b4130:.55', 'wood-ceiling': 'ceilboards:#543624:.4', lumber: 'grain:#a58a66', 'door-white': 'flat:#f6f4f0:.5', 'door-wood': 'grain:#4c3526:.5', 'garage-door': 'flat:#3c3f45:.6',
   black: 'flat:#1b1b1d:.5', asphalt: 'asphalt:#a7a19c', grass: 'grass:#7fa63f', mulch: 'mulch:#6a3f2b', straw: 'mulch:#a9714a', stone: 'mulch:#c9c5bd',

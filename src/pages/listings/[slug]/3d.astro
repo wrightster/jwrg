@@ -1,62 +1,217 @@
 ---
 // 3D tour of one listing. Exists only when src/data/tours/{slug}.json does and the listing is live here.
-import { fetchListing } from '../../../lib/api';
+// How the model is made: ../../../../docs/3D_TOURS.md in the workspace repo.
+import '../../../styles/global.css';
+import EmbedForm from '../../../components/EmbedForm.astro';
+import { site } from '../../../data/site';
+import { fetchListing, fetchTeam, photoAlt, photoSrc } from '../../../lib/api';
+import { roomSize } from '../../../tour3d/geometry';
+import { planSvg } from '../../../tour3d/plan';
+import type { House } from '../../../tour3d/types';
 
 export const prerender = false;
 
 const { slug } = Astro.params;
-const files = import.meta.glob('../../../data/tours/*.json');
-const listing = files[`../../../data/tours/${slug}.json`] ? await fetchListing(slug!) : null;
-if (!listing) return new Response('Not found', { status: 404 });
+const files = import.meta.glob<{ default: unknown }>('../../../data/tours/*.json');
+const file = files[`../../../data/tours/${slug}.json`];
+const listing = file ? await fetchListing(slug!) : null;
+if (!file || !listing || ['withdrawn', 'expired', 'draft'].includes(listing.status)) return new Response('Not found', { status: 404 });
+const house = (await file()).default as House;
+
+// The version an MLS will take: no logo, agent, form or links back to the site.
+const plain = Astro.url.searchParams.get('unbranded') === '1';
+const agentName = plain ? null : listing.agent?.name ?? null;
+const member = agentName ? (await fetchTeam().catch(() => [])).find((t) => t.name === agentName) : undefined;
+const agentPhoto = photoSrc(member?.primary_photo, 400);
+
+const photos = listing.photos ?? [];
+const pictures = Object.fromEntries(house.spots.flatMap((s) => {
+  const p = photos.find((q) => String(q.id) === s.photo);
+  if (!p) return [];
+  const widths = (['800', '1200', '1600'] as const).filter((w) => p.urls?.[w]?.webp);
+  return [[s.photo, { src: photoSrc(p, 1200), srcset: widths.map((w) => `${p.urls[w]!.webp} ${w}w`).join(', '), alt: photoAlt(p, listing.address) }]];
+}));
+const poster = photoSrc(photos[0], 1200);
+const place = [listing.city, listing.state].filter(Boolean).join(', ');
+const rooms = (l: House['levels'][number]) => l.rooms.filter((r) => !r.minor && !r.solid && !r.void);
+const note = '3D model based on builder plans and photos. Furniture is virtual. Measurements are approximate; verify before relying on them.';
+const title = `${listing.address} in 3D${plain ? '' : ` | ${site.name}`}`;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
-    <title>{listing.address} in 3D</title>
+    <meta name="theme-color" content={plain ? '#3a3023' : '#b52126'} />
+    {!plain && <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
+    <title>{title}</title>
+    {import.meta.env.PROD && <script is:inline defer src="https://analytics.jwrgnc.com/script.js" data-website-id="abf106f7-064f-496a-98ee-5e4c5726ba4b"></script>}
     <style is:global>
-      html, body { margin: 0; height: 100%; font: 15px/1.4 system-ui, sans-serif; color: #2a2320; }
-      #tour { position: fixed; inset: 0; } #tour canvas { display: block; }
-      .bar { position: fixed; left: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
-      .bar button, .bar select { font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid #0003; border-radius: 6px; background: #fff; }
-      .bar button[aria-pressed='true'] { background: #b52126; color: #fff; }
-      #where { position: fixed; left: 12px; bottom: 44px; background: #fff; padding: 6px 12px; border-radius: 6px; } #where:empty { display: none; }
-      .note { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 12px; background: #fffd; font-size: 13px; }
+      html, body { height: 100%; margin: 0; overflow: hidden; background: #3a3023; }
+      [hidden] { display: none !important; }
+      .t-app { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+      #tour canvas { display: block; outline-offset: -4px; }
+      .t-app :focus-visible, dialog :focus-visible, #flat :focus-visible { outline: 3px solid #ffcf7d; outline-offset: 2px; box-shadow: 0 0 0 5px #3a3023; }
+      #tour canvas:focus-visible { outline-offset: -4px; box-shadow: none; }
+      #photo { object-fit: contain; }
+      .t-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; min-width: 44px; padding: 0 .8rem; font-family: var(--font-display); font-weight: 600; font-size: .95rem; line-height: 1.1; border-radius: 6px; cursor: pointer; background: #fff; color: #3a3023; box-shadow: 0 1px 4px #0004; }
+      .t-btn:hover { background: #fdf3df; }
+      .t-btn[aria-pressed='true'], .t-btn[aria-expanded='true'] { background: #b52126; color: #fff; }
+      .t-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .t-seg { box-shadow: none; border-radius: 0; background: transparent; flex: 1 1 0; padding: 0 .5rem; white-space: nowrap; }
+      .t-panel { background: #fffdf9; color: #3a3023; border-radius: 8px; box-shadow: 0 6px 30px #0006; }
+      .tour-tags button { position: absolute; left: 0; top: 0; padding: 2px 6px; border-radius: 4px; background: #fffdf9e6; color: #3a3023; font: 600 13px/1.15 var(--font-display); text-align: center; cursor: pointer; white-space: nowrap; }
+      .tour-tags b, .tour-tags span { display: block; } .tour-tags span { font: 500 12px/1.15 var(--font-body); }
+      .tour-ruler { position: absolute; left: 0; top: 0; padding: 4px 10px; border-radius: 6px; background: #b52126; color: #fff; font: 700 17px/1.2 var(--font-display); pointer-events: none; white-space: nowrap; }
+      #loading { transition: opacity .5s; } .is-ready #loading { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+      #flat { display: none; } .is-flat #flat { display: block; } .is-flat .t-app { visibility: hidden; } .no-3d #flat-close { display: none; }
+      #flat svg { width: 100%; height: auto; }
+      #flat svg text { font-family: var(--font-display); }
+      dialog::backdrop { background: #1a1512b3; }
+      @media (max-width: 640px) { .t-word { display: none; } .t-seg { font-size: .84rem; padding: 0 .2rem; } .tour-tags button { font-size: 11px; padding: 2px 4px; } .tour-tags span { display: none; } }
+      @media (max-height: 480px) { .t-tools { flex-direction: row !important; } }
+      @media (prefers-reduced-motion: reduce) { #loading { transition: none !important; } }
     </style>
+    <noscript><style is:inline>.t-app { display: none !important; } #flat { display: block !important; } #flat-close, #showing { display: none !important; } html, body { overflow: auto !important; }</style></noscript>
   </head>
-  <body>
-    <div id="tour" data-slug={slug}></div>
-    <div class="bar" id="bar"></div>
-    <div id="where" aria-live="polite"></div>
-    <p class="note">3D model based on builder plans and photos. Furniture is virtual. Measurements are approximate; verify before relying on them.</p>
-    <script>
-      import { roomSize } from '../../../tour3d/geometry';
-      import { Tour } from '../../../tour3d/viewer';
-      import type { House } from '../../../tour3d/types';
+  <body class="font-body text-earth-900">
+    <main class="t-app">
+      <header class:list={['flex items-center gap-3 px-3 sm:px-5 h-14 text-earth-50', plain ? 'bg-earth-900' : 'bg-red-600']}>
+        {!plain && (
+          <a href="/" class="shrink-0 min-h-11 flex items-center" aria-label={`${site.name}, home page`}>
+            <span class="h-6 w-19 sm:h-8 sm:w-28 bg-gold-300" style="-webkit-mask:url(/JWRG_Icon_Horizontal_Inverse.svg) left center/contain no-repeat;mask:url(/JWRG_Icon_Horizontal_Inverse.svg) left center/contain no-repeat"></span>
+          </a>
+        )}
+        <div class="min-w-0 flex-1">
+          <h1 class="font-display font-semibold text-[15px] sm:text-lg leading-tight">{listing.address}</h1>
+          <p class="text-xs sm:text-sm leading-tight text-gold-100 truncate">{place}</p>
+        </div>
+        {!plain && <a href={`/listings/${listing.slug}`} class="hidden sm:inline-flex items-center min-h-11 px-3 font-display font-semibold underline underline-offset-4">Listing details</a>}
+        {!plain && <button type="button" data-showing class="shrink-0 min-h-11 max-w-24 sm:max-w-none px-2 sm:px-4 rounded-md bg-gold-300 text-earth-900 font-display font-semibold text-sm sm:text-base leading-tight cursor-pointer hover:bg-gold-200">Schedule a showing</button>}
+      </header>
 
-      const el = document.getElementById('tour')!, bar = document.getElementById('bar')!, where = document.getElementById('where')!;
+      <section class="relative overflow-hidden" aria-label="3D model">
+        <div id="tour" class="absolute inset-0 overflow-hidden" data-slug={slug}></div>
+        <img id="photo" class="absolute inset-0 w-full h-full pointer-events-none" alt="" sizes="100vw" hidden />
+
+        <div class="t-tools absolute right-3 top-3 flex flex-col gap-2 items-end">
+          <button type="button" id="b-rooms" class="t-btn" aria-expanded="false" aria-controls="rooms" aria-label="Rooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg><span class="t-word">Rooms</span></button>
+          <button type="button" id="b-measure" class="t-btn" aria-pressed="false" aria-label="Measure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2" /></svg><span class="t-word">Measure</span></button>
+          <button type="button" id="b-furniture" class="t-btn" aria-pressed="true" aria-label="Virtual furniture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2" /></svg><span class="t-word">Furniture</span></button>
+          <button type="button" id="b-low" class="t-btn" aria-pressed="false" aria-label="Low walls" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h16v6zM4 9V4h16v5M12 14v6" /></svg><span class="t-word">Low walls</span></button>
+          <button type="button" id="b-more" class="t-btn" aria-expanded="false" aria-controls="more" aria-label="Share and help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8" /></svg><span class="t-word">Share</span></button>
+        </div>
+
+        <nav id="rooms" class="t-panel absolute z-10 right-3 top-3 bottom-3 w-72 max-w-[calc(100%-1.5rem)] flex flex-col" aria-label="Rooms" hidden>
+          <div class="flex items-center justify-between pl-4 pr-2 py-2 border-b border-earth-200"><h2 class="font-display font-semibold text-lg">Rooms</h2><button type="button" data-close="rooms" class="min-h-11 min-w-11 px-2 font-display font-semibold cursor-pointer">Close</button></div>
+          <div class="overflow-y-auto p-2">
+            {house.levels.map((l) => (
+              <>
+                <h3 class="font-display font-semibold text-red-600 px-2 pt-2">{l.name}</h3>
+                <ul>{rooms(l).map((r) => <li><button type="button" data-room={`${l.id}/${r.id}`} class="w-full min-h-11 px-2 flex items-center justify-between gap-3 text-left rounded cursor-pointer hover:bg-earth-100"><span>{r.name}</span><span class="text-sm text-earth-700 whitespace-nowrap">{roomSize(r)}</span></button></li>)}</ul>
+              </>
+            ))}
+          </div>
+        </nav>
+
+        <div id="more" class="t-panel absolute z-10 right-3 top-3 w-72 max-w-[calc(100%-1.5rem)] max-h-[calc(100%-1.5rem)] overflow-y-auto p-4" role="group" aria-label="Share and help" hidden>
+          <div class="flex items-center justify-between -mt-2 -mr-2 mb-1"><h2 class="font-display font-semibold text-lg">Share and help</h2><button type="button" data-close="more" class="min-h-11 min-w-11 px-2 font-display font-semibold cursor-pointer">Close</button></div>
+          <div class="grid gap-2">
+            <button type="button" id="b-share" class="t-btn bg-red-600! text-earth-50!">Share this view</button>
+            <button type="button" id="b-flat" class="t-btn border border-earth-300">Photos and flat floor plans</button>
+            {!plain && <a href={`/listings/${listing.slug}`} class="t-btn border border-earth-300">Listing details</a>}
+          </div>
+          <dl class="mt-3 text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            <dt class="font-semibold">Look</dt><dd>Drag, or left and right arrows</dd>
+            <dt class="font-semibold">Walk</dt><dd>Tap the floor, or W A S D and the up and down arrows</dd>
+            <dt class="font-semibold">Zoom</dt><dd>Pinch, scroll, or + and −</dd>
+            <dt class="font-semibold">Photos</dt><dd>Tap a red camera to stand where a photo was taken</dd>
+          </dl>
+        </div>
+
+        <p id="where" class="absolute left-3 top-3 max-w-[60%] px-3 py-1.5 rounded-md bg-earth-50/95 font-display font-semibold text-sm sm:text-base empty:hidden" aria-live="polite"></p>
+        <p id="toast" class="absolute left-1/2 -translate-x-1/2 bottom-4 w-max max-w-[calc(100%-6rem)] px-4 py-2 rounded-md bg-earth-900/95 text-earth-50 text-center text-sm sm:text-base pointer-events-none" role="status" hidden></p>
+
+        <div id="photobar" class="t-panel absolute left-1/2 -translate-x-1/2 bottom-3 w-[34rem] max-w-[calc(100%-1.5rem)] px-3 py-2" role="group" aria-label="Photo controls" hidden>
+          <div class="flex items-center gap-2">
+            <button type="button" id="p-prev" class="t-btn border border-earth-200" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+            <div class="flex-1 min-w-0 text-center" aria-live="polite"><p id="p-title" class="font-display font-semibold leading-tight truncate"></p><p id="p-count" class="text-xs text-earth-700"></p></div>
+            <button type="button" id="p-next" class="t-btn border border-earth-200" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+          </div>
+          <div class="flex items-center gap-2 mt-1 text-sm">
+            <span aria-hidden="true">Model</span>
+            <input id="fade" type="range" min="0" max="100" value="0" class="flex-1 min-w-0 h-11 accent-red-600 cursor-pointer" aria-label="Fade from the 3D model to the photo" />
+            <span aria-hidden="true">Photo</span>
+            <button type="button" id="p-walk" class="t-btn border border-earth-200 text-sm!">Walk from here</button>
+          </div>
+        </div>
+
+        <div id="loading" class="absolute z-20 inset-0 bg-earth-900">
+          {poster && <img src={poster} alt="" class="w-full h-full object-cover opacity-70" fetchpriority="high" />}
+          <p class="absolute inset-x-0 bottom-10 text-center text-earth-50 font-display font-semibold text-xl drop-shadow" role="status">Building the 3D model…</p>
+        </div>
+      </section>
+
+      <footer class="bg-earth-50" style="padding-bottom:env(safe-area-inset-bottom)">
+        <div class="flex max-w-3xl mx-auto sm:py-1.5 sm:gap-1" role="group" aria-label="View">
+          <button type="button" class="t-btn t-seg sm:rounded-md!" data-view="outside" aria-pressed="true">Outside</button>
+          {[...house.levels].reverse().map((l) => <button type="button" class="t-btn t-seg sm:rounded-md!" data-view={l.id} aria-pressed="false" aria-label={l.name}><span class="sm:hidden">{l.name.replace('Second', '2nd').replace('First', '1st')}</span><span class="hidden sm:inline">{l.name}</span></button>)}
+          <button type="button" class="t-btn t-seg sm:rounded-md!" data-view="walk" aria-pressed="false">Walk<span class="hidden sm:inline">inside</span></button>
+          <button type="button" class="t-btn t-seg sm:rounded-md!" data-view="photo" aria-pressed="false">Photos</button>
+        </div>
+        <p class="px-3 pb-1.5 pt-1 text-center text-[11px] sm:text-xs leading-snug text-earth-800">{note}</p>
+      </footer>
+    </main>
+
+    <article id="flat" class="fixed inset-0 overflow-y-auto bg-earth-50" tabindex="-1" aria-label="Photos and floor plans">
+      <div class="max-w-5xl mx-auto px-4 py-6">
+        <div class="flex items-start justify-between gap-4">
+          <div><h2 class="font-display font-bold text-2xl sm:text-3xl">{listing.address}</h2><p>{place}</p></div>
+          <button type="button" id="flat-close" class="t-btn">Back to 3D</button>
+        </div>
+        <p class="hidden [.no-3d_&]:block mt-4 p-3 bg-gold-100 rounded-md">This browser can’t show the 3D model, so here are the floor plans and photos.</p>
+        {house.levels.map((l) => (
+          <section class="mt-8">
+            <h3 class="font-display font-semibold text-xl text-red-600 mb-2">{l.name}</h3>
+            <div class="grid md:grid-cols-[3fr_2fr] gap-6">
+              <div class="bg-white rounded-md p-2" set:html={planSvg(house, l)} />
+              <ul class="columns-1 sm:columns-2 md:columns-1 text-sm">{rooms(l).map((r) => <li class="flex justify-between gap-3 py-1 border-b border-earth-200 break-inside-avoid"><span>{r.name}</span><span class="whitespace-nowrap">{roomSize(r)}</span></li>)}</ul>
+            </div>
+          </section>
+        ))}
+        <h3 class="font-display font-semibold text-xl text-red-600 mt-8 mb-2">Photos</h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2">{photos.map((p) => <img src={photoSrc(p, 800)} alt={photoAlt(p, listing.address)} loading="lazy" class="w-full aspect-[3/2] object-cover rounded" />)}</div>
+        <p class="mt-6 text-sm">{note}</p>
+        {!plain && <p class="mt-2 text-sm">{site.name}, <a class="underline" href={`tel:${site.phoneRaw}`}>{site.phone}</a></p>}
+      </div>
+    </article>
+
+    {!plain && (
+      <>
+        <dialog id="showing" class="m-auto w-[28rem] max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-lg bg-earth-50 p-5 text-earth-900" aria-labelledby="showing-title">
+          <div class="flex items-start justify-between gap-3"><h2 id="showing-title" class="font-display font-bold text-2xl">Schedule a showing</h2><button type="button" id="showing-close" class="min-h-11 px-2 -mt-1 font-display font-semibold cursor-pointer">Close</button></div>
+          <p class="mb-3">{listing.address}, {place}</p>
+          {agentName && (
+            <div class="listing-broker-row">
+              {agentPhoto && <img src={agentPhoto} alt="" class="listing-broker-photo" loading="lazy" />}
+              <div><p class="listing-broker-name">{agentName}</p><p class="listing-broker-role">Listing Agent, {site.name}</p></div>
+            </div>
+          )}
+          <p class="my-3">Call <a class="underline font-semibold" href={`tel:${site.phoneRaw}`}>{site.phone}</a> or send a note with the days that suit you.</p>
+          <div id="showing-host"></div>
+        </dialog>
+        {site.formTokens.listingInquiry && <template id="showing-form"><EmbedForm id="tour-inquiry-form" token={site.formTokens.listingInquiry} listingId={listing.id} /></template>}
+      </>
+    )}
+
+    <script is:inline type="application/json" id="photo-data" set:html={JSON.stringify(pictures).replace(/</g, '\\u003c')} />
+    <script>
+      import { captureSource } from '../../../lib/source';
+      import { start } from '../../../tour3d/page';
+      captureSource();
       const houses = import.meta.glob<{ default: unknown }>('../../../data/tours/*.json');
-      const house = (await houses[`../../../data/tours/${el.dataset.slug}.json`]()).default as House;
-      const tour = new Tour(el, house);
-      const buttons = new Map<string, HTMLButtonElement>();
-      const add = (id: string, text: string, go: () => void) => { const b = document.createElement('button'); b.textContent = text; b.onclick = go; bar.append(b); buttons.set(id, b); return b; };
-      add('outside', 'Outside', () => tour.show('outside'));
-      for (const l of [...house.levels].reverse()) add(l.id, l.name, () => tour.show(l.id));
-      add('walk', 'Walk inside', () => tour.enter('1', 'foyer'));
-      let low = false;
-      const lowB = add('low', 'Low walls', () => { low = !low; tour.setLow(low); lowB.setAttribute('aria-pressed', String(low)); });
-      const pick = document.createElement('select'); pick.setAttribute('aria-label', 'Go to a room'); pick.add(new Option('Go to a room…', ''));
-      for (const l of house.levels) for (const r of l.rooms) if (!r.minor && !r.solid && !r.void) pick.add(new Option(`${r.name}, ${roomSize(r)}`, `${l.id}/${r.id}`));
-      pick.onchange = () => { const [l, r] = pick.value.split('/'); if (r) tour.enter(l, r); pick.value = ''; tour.renderer.domElement.focus(); };
-      bar.append(pick);
-      tour.onchange = (view, room) => {
-        for (const [id, b] of buttons) if (id !== 'low') b.setAttribute('aria-pressed', String(id === view));
-        where.textContent = view === 'walk' && room && !room.minor ? `${room.name}, ${roomSize(room)}` : '';
-      };
-      buttons.get('outside')!.setAttribute('aria-pressed', 'true');
-      if (import.meta.env.DEV) Object.assign(window, { tour });
+      start(houses[`../../../data/tours/${document.getElementById('tour')!.dataset.slug}.json`]);
     </script>
   </body>
 </html>

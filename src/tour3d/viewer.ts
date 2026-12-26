@@ -59,7 +59,7 @@ export class Tour {
     r.setPixelRatio(this.ratio);
     r.localClippingEnabled = true;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;
-    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.8;
+    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.84;
     el.append(r.domElement);
     r.domElement.tabIndex = 0;
     r.domElement.setAttribute('role', 'application');
@@ -150,7 +150,7 @@ export class Tour {
     this.show('photo');
     this.fit(s); this.look();
     // A photographer in a doorway has the door behind them; in the model the leaf would fill the picture.
-    for (const d of this.built.doors) { if (!d.fixed) this.setDoor(d, 0); d.pivot.visible = d.level !== level || (d.fixed ? distToSeg(s.at, ...d.leaf).d : Math.hypot(d.at[0] - s.at[0], d.at[1] - s.at[1]) - 1) > (d.fixed ? 4.2 : 2); }
+    for (const d of this.built.doors) { if (!d.fixed) this.setDoor(d, 0); d.pivot.visible = d.level !== level || (d.fixed ? distToSeg(s.at, ...d.leaf).d : Math.hypot(d.at[0] - s.at[0], d.at[1] - s.at[1]) - 1) > (d.fixed ? 4.2 : 4); }
   }
 
   /** Widen the lens so the photo's frame fits inside a screen of any shape. */
@@ -205,7 +205,7 @@ export class Tour {
     const lv = this.house.levels[i], pts = lv.rooms.flatMap((r) => r.poly), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     const span = Math.max(Math.max(...ys) - Math.min(...ys), (Math.max(...xs) - Math.min(...xs)) / Math.min(1.4, this.camera.aspect));
-    const d = span * 1.25;
+    const d = span * 1.27;
     return [toWorld([cx, cy - d * 0.42, lv.z + d]), toWorld([cx, cy - 1, lv.z])];
   }
 
@@ -363,6 +363,12 @@ export class Tour {
     if (this.measuring) { if (solid?.face) this.mark(solid.point, solid.face.normal.clone().transformDirection(solid.object.matrixWorld)); return; }
     if (solid?.object instanceof THREE.Sprite) { this.photo(solid.object.userData.i); return; }
     if (this.view !== 'walk' || !solid?.face) return;
+    // A tap on furniture walks up to it and stops short.
+    if (solid.object.name.startsWith('furniture')) {
+      const gx = solid.point.x - this.walker.x, gy = -solid.point.z - this.walker.y, d = Math.hypot(gx, gy), k = (d - 2.5) / d;
+      if (k > 0) this.goal = [this.walker.x + gx * k, this.walker.y + gy * k];
+      return;
+    }
     if (Math.abs(solid.face.normal.y) > 0.7 && solid.point.y < this.camera.position.y) this.goal = [solid.point.x, -solid.point.z];
   }
 
